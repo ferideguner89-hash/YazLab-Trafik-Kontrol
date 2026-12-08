@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<configuration>
+  <input>
+    <net-file value="aydin.net.xml" />
+    <route-files value="aydin_test.rou.xml" />
+  </input>
+  <time>
+    <begin value="0" />
+    <end value="1200" />
+  </time>
+  <output>
+    <tripinfo-output value="aydin_test.tripinfo.xml" />
+    <summary-output value="aydin_test.summary.xml" />
+    <tripinfo-output.write-unfinished value="true" />
+  </output>
+  <random_number>
+    <seed value="42" />
+  </random_number>
+</configuration>
