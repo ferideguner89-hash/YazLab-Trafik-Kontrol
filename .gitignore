@@ -6,4 +6,4 @@
 /simulation/aydin/*queue.xml
 /simulation/aydin/*queue_reference.xml
 /simulation/aydin/*.jsonl
-/simulation/aydin/results/
+/simulation/aydin/results/__pycache__/
