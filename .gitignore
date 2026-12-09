@@ -6,4 +6,8 @@
 /simulation/aydin/*queue.xml
 /simulation/aydin/*queue_reference.xml
 /simulation/aydin/*.jsonl
-/simulation/aydin/results/__pycache__/
+/simulation/aydin/results/
+
+# Python onbellek dosyalari
+__pycache__/
+*.pyc
