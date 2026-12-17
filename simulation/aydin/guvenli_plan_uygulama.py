@@ -66,13 +66,14 @@ class SafePlanController:
 
     def step(self,t):
         require(not self.failed,'Controller failed; stop simulation')
+        self.completed_events=[]
         try: return self._step(t)
         except Exception:
             self.failed=True
             raise
 
     def _step(self,t):
-        require(t==self.time+1,'One-second steps required'); self.time=t; wrapped=set(); events=[]
+        require(t==self.time+1,'One-second steps required'); self.time=t; wrapped=set(); events=self.completed_events
         for j,pid in self.active.items():
             for tls,s in self.spec(j,pid).items():
                 p=self.tl.getPhase(tls); old=self.previous[tls]
