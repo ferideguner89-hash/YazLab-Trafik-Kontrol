@@ -1,0 +1,26 @@
+FROM python:3.11-slim-bookworm
+
+WORKDIR /app
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+ENV TZ=UTC
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        openjdk-17-jre-headless \
+        ca-certificates \
+        procps \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY services/spark/requirements.txt /app/requirements.txt
+
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+COPY services/spark/kafka_test.py /app/kafka_test.py
+
+ENV KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+ENV SPARK_LOCAL_IP=127.0.0.1
+
+CMD ["spark-submit", "--version"]
