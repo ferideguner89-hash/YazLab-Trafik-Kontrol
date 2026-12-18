@@ -19,6 +19,8 @@ COPY services/spark/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY services/spark/kafka_test.py /app/kafka_test.py
+COPY services/spark/schemas.py /app/schemas.py
+COPY services/spark/parsing_test.py /app/parsing_test.py
 
 ENV KAFKA_BOOTSTRAP_SERVERS=kafka:29092
 ENV SPARK_LOCAL_IP=127.0.0.1
