@@ -1,0 +1,24 @@
+{
+    "kafka": {
+        "bootstrap_servers": "kafka:29092",
+        "input_topic": "traffic.raw",
+        "output_topic": "traffic.metrics",
+        "starting_offsets": "earliest",
+        "max_offsets_per_trigger": 1000
+    },
+    "spark": {
+    "app_name": "TrafficStructuredStreaming",
+    "master": "local[2]",
+    "shuffle_partitions": 4,
+    "timezone": "UTC",
+    "trigger_interval": "5 seconds",
+    "checkpoint_location": "/checkpoints/traffic_metrics",
+    "state_location": "/checkpoints/window_state"
+    },
+    "metrics": {
+        "schema_version": 1,
+        "sample_interval_s": 5,
+        "window_size_s": 30,
+        "publish_incomplete_windows": false
+    }
+}

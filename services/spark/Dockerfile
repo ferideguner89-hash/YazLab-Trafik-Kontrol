@@ -26,6 +26,11 @@ COPY services/spark/metrics_test.py /app/metrics_test.py
 COPY services/spark/window_metrics.py /app/window_metrics.py
 COPY services/spark/window_metrics_test.py /app/window_metrics_test.py
 COPY services/spark/ivysettings.xml /app/ivysettings.xml
+COPY services/spark/streaming.py /app/streaming.py
+COPY services/spark/window_state.py /app/window_state.py
+COPY services/spark/streaming_test.py /app/streaming_test.py
+COPY config/streaming_config.json /app/config/streaming_config.json
+COPY config/ortak_olcum_tanimi.json /app/config/ortak_olcum_tanimi.json
 
 ENV KAFKA_BOOTSTRAP_SERVERS=kafka:29092
 ENV SPARK_LOCAL_IP=127.0.0.1
