@@ -23,6 +23,9 @@ COPY services/spark/schemas.py /app/schemas.py
 COPY services/spark/parsing_test.py /app/parsing_test.py
 COPY services/spark/metrics.py /app/metrics.py
 COPY services/spark/metrics_test.py /app/metrics_test.py
+COPY services/spark/window_metrics.py /app/window_metrics.py
+COPY services/spark/window_metrics_test.py /app/window_metrics_test.py
+COPY services/spark/ivysettings.xml /app/ivysettings.xml
 
 ENV KAFKA_BOOTSTRAP_SERVERS=kafka:29092
 ENV SPARK_LOCAL_IP=127.0.0.1
