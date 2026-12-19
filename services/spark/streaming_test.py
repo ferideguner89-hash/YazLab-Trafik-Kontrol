@@ -66,6 +66,9 @@ def main():
             .filter(
                 F.col("run_id").isin(REFERENCE_RUN_IDS)
             )
+            .filter(
+                F.col("schema_version") == 2
+            )
             .cache()
         )
 

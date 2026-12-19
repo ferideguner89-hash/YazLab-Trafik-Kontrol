@@ -7,16 +7,17 @@
         "max_offsets_per_trigger": 1000
     },
     "spark": {
-    "app_name": "TrafficStructuredStreaming",
-    "master": "local[2]",
-    "shuffle_partitions": 4,
-    "timezone": "UTC",
-    "trigger_interval": "5 seconds",
-    "checkpoint_location": "/checkpoints/traffic_metrics",
-    "state_location": "/checkpoints/window_state"
+        "app_name": "TrafficStructuredStreaming",
+        "master": "local[2]",
+        "shuffle_partitions": 4,
+        "timezone": "UTC",
+        "trigger_interval": "5 seconds",
+        "checkpoint_location": "/checkpoints/traffic_metrics_v2",
+        "state_location": "/checkpoints/window_state_v2"
     },
     "metrics": {
-        "schema_version": 1,
+        "input_schema_version": 1,
+        "output_schema_version": 2,
         "sample_interval_s": 5,
         "window_size_s": 30,
         "publish_incomplete_windows": false

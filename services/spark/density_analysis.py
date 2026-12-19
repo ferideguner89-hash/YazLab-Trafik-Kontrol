@@ -19,6 +19,7 @@ METRIC_COLUMNS = [
     "avg_queue_extent_m",
     "max_queue_extent_m",
     "avg_waiting_time_s",
+    "avg_total_waiting_time_s",
     "avg_speed_mps",
     "avg_occupancy_pct",
     "avg_halting_count",
@@ -64,6 +65,7 @@ def main():
             spark.read.json(
                 messages.rdd.map(lambda row: row.value)
             )
+            .filter(F.col("schema_version") == 2)
             .filter(
                 F.col("run_id").isin(REFERENCE_RUN_IDS)
             )

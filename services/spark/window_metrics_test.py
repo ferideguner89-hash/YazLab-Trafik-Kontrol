@@ -14,6 +14,144 @@ KAFKA_BOOTSTRAP_SERVERS = os.getenv(
     "kafka:29092",
 )
 
+REFERENCE_RUN_IDS = [
+    "5a191c4d-3e6f-4171-9768-c375f174621a",
+    "8c2003da-dd8b-4e95-a7e0-25adfddc25e2",
+    "c6c4859c-ae56-4708-8d61-de46dc49a91a",
+]
+
+def test_synthetic_waiting_time(spark):
+
+    test_cases = [
+        (
+            "normal",
+            [2, 2, 2, 2, 2, 2],
+            [20.0, 20.0, 20.0, 20.0, 20.0, 20.0],
+            10.0,
+            20.0,
+        ),
+        (
+            "congested",
+            [3, 3, 4, 4, 3, 3],
+            [90.0, 90.0, 120.0, 120.0, 90.0, 90.0],
+            30.0,
+            100.0,
+        ),
+        (
+            "empty",
+            [0, 0, 0, 0, 0, 0],
+            [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            None,
+            0.0,
+        ),
+        (
+            "no_waiting",
+            [1, 2, 1, 2, 2, 2],
+            [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            0.0,
+            0.0,
+        ),
+        (
+            "variable_vehicle_count",
+            [1, 4, 0, 2, 3, 0],
+            [30.0, 20.0, 0.0, 10.0, 40.0, 0.0],
+            10.0,
+            100.0 / 6.0,
+        ),
+    ]
+
+    rows = []
+
+    for case_id, counts, waits, _, _ in test_cases:
+
+        for index in range(6):
+
+            vehicle_count = counts[index]
+
+            rows.append({
+                "run_id": case_id,
+                "scenario_id": "SYNTHETIC",
+                "seed": 42,
+                "control_mode": "fixed",
+                "junction_id": "K1",
+                "simulation_time": (index + 1) * 5,
+                "event_time": (
+                    f"2026-01-01T00:00:{(index + 1) * 5:02d}Z"
+                ),
+                "plan_id": "fixed_offset45",
+                "snapshot_complete": True,
+                "total_vehicle_count": vehicle_count,
+                "total_halting_count": 0,
+                "avg_speed_mps": (
+                    5.0 if vehicle_count > 0 else None
+                ),
+                "avg_occupancy_pct": 0.0,
+                "total_waiting_time_s": waits[index],
+                "max_queue_extent_m": 0.0,
+                "approach_vehicle_count": vehicle_count,
+                "approach_halting_count": 0,
+                "approach_avg_occupancy_pct": 0.0,
+                "approach_max_queue_m": 0.0,
+            })
+
+    synthetic_df = (
+        spark.createDataFrame(rows)
+        .withColumn(
+            "event_time",
+            F.to_timestamp("event_time"),
+        )
+    )
+
+    results = {
+        row["run_id"]: row
+        for row in calculate_window_metrics(
+            synthetic_df
+        ).collect()
+    }
+
+    assert len(results) == 5
+
+    print("\n========== SYNTHETIC WAITING TESTS ==========")
+
+    for case_id, _, _, expected, expected_total in test_cases:
+
+        row = results[case_id]
+
+        assert row["window_complete"] is True
+        assert row["snapshot_count"] == 6
+        assert row["window_id"] == 1
+
+        actual = row["avg_waiting_time_s"]
+
+        if expected is None:
+            assert actual is None, (
+                f"{case_id}: expected null, got {actual}"
+            )
+        else:
+            assert actual is not None
+
+            assert math.isclose(
+                actual,
+                expected,
+                rel_tol=1e-9,
+                abs_tol=1e-9,
+            ), (
+                f"{case_id}: expected {expected}, got {actual}"
+            )
+
+        assert math.isclose(
+            row["avg_total_waiting_time_s"],
+            expected_total,
+            rel_tol=1e-9,
+            abs_tol=1e-9,
+        ), f"{case_id}: average total waiting mismatch"
+
+        print(
+            f"{case_id}: "
+            f"expected={expected}, actual={actual} | PASSED"
+        )
+
+    print("ALL SYNTHETIC WAITING TESTS PASSED")
 
 def main():
 
@@ -53,6 +191,7 @@ def main():
                 ).alias("data")
             )
             .select("data.*")
+            .filter(F.col("run_id").isin(REFERENCE_RUN_IDS))
             .withColumn(
                 "event_time",
                 F.to_timestamp("event_time"),
@@ -211,6 +350,116 @@ def main():
             abs_tol=0.01,
         ), "S3-K2 queue mismatch"
 
+        # Validate vehicle-weighted waiting time
+
+        expected_waiting_df = (
+            snapshot_df
+            .withColumn(
+                "window_id",
+                (
+                    F.floor(
+                        (F.col("simulation_time") - 1) / 30
+                    ) + 1
+                ).cast("int"),
+            )
+            .groupBy(
+                "run_id",
+                "scenario_id",
+                "seed",
+                "control_mode",
+                "junction_id",
+                "window_id",
+            )
+            .agg(
+                F.sum("total_vehicle_count").alias(
+                    "reference_vehicle_count"
+                ),
+                F.sum("total_waiting_time_s").alias(
+                    "reference_waiting_sum"
+                ),
+                F.avg("total_waiting_time_s").alias(
+                    "reference_avg_total_waiting"
+                ),
+            )
+            .withColumn(
+                "reference_avg_waiting",
+                F.when(
+                    F.col("reference_vehicle_count") > 0,
+                    F.col("reference_waiting_sum")
+                    / F.col("reference_vehicle_count"),
+                ).otherwise(F.lit(None).cast("double")),
+            )
+        )
+
+        waiting_validation_df = window_df.join(
+            expected_waiting_df,
+            on=[
+                "run_id",
+                "scenario_id",
+                "seed",
+                "control_mode",
+                "junction_id",
+                "window_id",
+            ],
+            how="inner",
+        ).cache()
+
+        assert waiting_validation_df.count() == 1080
+
+        waiting_mismatches = (
+            waiting_validation_df
+            .filter(
+                ~F.col("avg_waiting_time_s").eqNullSafe(
+                    F.col("reference_avg_waiting")
+                )
+                | ~F.col("avg_total_waiting_time_s").eqNullSafe(
+                    F.col("reference_avg_total_waiting")
+                )
+            )
+            .count()
+        )
+
+        empty_windows = (
+            waiting_validation_df
+            .filter(F.col("reference_vehicle_count") == 0)
+            .count()
+        )
+
+        invalid_empty_windows = (
+            waiting_validation_df
+            .filter(
+                (F.col("reference_vehicle_count") == 0)
+                & F.col("avg_waiting_time_s").isNotNull()
+            )
+            .count()
+        )
+
+        invalid_nonempty_windows = (
+            waiting_validation_df
+            .filter(
+                (F.col("reference_vehicle_count") > 0)
+                & (
+                    F.col("avg_waiting_time_s").isNull()
+                    | (F.col("avg_waiting_time_s") < 0)
+                )
+            )
+            .count()
+        )
+
+        print("\n========== WAITING TIME VALIDATION ==========")
+
+        print(f"Waiting mismatches: {waiting_mismatches}")
+        print(f"Empty windows: {empty_windows}")
+        print(f"Invalid empty windows: {invalid_empty_windows}")
+        print(f"Invalid nonempty windows: {invalid_nonempty_windows}")
+
+        assert waiting_mismatches == 0
+        assert empty_windows > 0
+        assert invalid_empty_windows == 0
+        assert invalid_nonempty_windows == 0
+
+        print("WAITING TIME VALIDATION PASSED")
+        test_synthetic_waiting_time(spark)
         print("\nALL WINDOW METRICS TESTS PASSED")
 
     finally:

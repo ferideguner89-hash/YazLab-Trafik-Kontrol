@@ -96,8 +96,16 @@ def calculate_window_metrics(snapshot_df):
         ),
 
         F.avg("total_waiting_time_s").alias(
-            "avg_waiting_time_s"
+            "avg_total_waiting_time_s"
         ),
+
+        F.when(
+            F.sum("total_vehicle_count") > 0,
+            F.sum("total_waiting_time_s")
+            / F.sum("total_vehicle_count"),
+        ).otherwise(
+            F.lit(None).cast("double")
+        ).alias("avg_waiting_time_s"),
 
         F.avg("max_queue_extent_m").alias(
             "avg_queue_extent_m"

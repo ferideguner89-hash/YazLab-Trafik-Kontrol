@@ -114,7 +114,7 @@ def validate_traffic_stream(traffic_df, config):
             (
                 (
                     F.col("schema_version")
-                    == metrics_config["schema_version"]
+                    == metrics_config["input_schema_version"]
                 )
                 & F.col("run_id").isNotNull()
                 & F.col("scenario_id").isNotNull()
@@ -324,10 +324,17 @@ def process_batch(batch_df, batch_id, config):
                 window_df
                 .filter(F.col("window_complete"))
                 .withColumn(
+                    "schema_version",
+                    F.lit(
+                        metrics_config["output_schema_version"]
+                    ).cast("int"),
+                )
+                .withColumn(
                     "metric_id",
                     F.sha2(
                         F.to_json(
                             F.struct(
+                                "schema_version",
                                 "run_id",
                                 "scenario_id",
                                 "seed",
@@ -364,7 +371,8 @@ def process_batch(batch_df, batch_id, config):
                     ).alias("key"),
 
                     F.to_json(
-                        F.struct("*")
+                        F.struct("*"),
+                        options={"ignoreNullFields": "false"},
                     ).alias("value"),
                 )
 
