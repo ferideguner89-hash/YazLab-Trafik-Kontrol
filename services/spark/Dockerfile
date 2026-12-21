@@ -30,6 +30,7 @@ COPY services/spark/streaming.py /app/streaming.py
 COPY services/spark/window_state.py /app/window_state.py
 COPY services/spark/streaming_test.py /app/streaming_test.py
 COPY services/spark/density_analysis.py /app/density_analysis.py
+COPY services/spark/calibration_batch.py /app/calibration_batch.py
 COPY config/streaming_config.json /app/config/streaming_config.json
 COPY config/ortak_olcum_tanimi.json /app/config/ortak_olcum_tanimi.json
 

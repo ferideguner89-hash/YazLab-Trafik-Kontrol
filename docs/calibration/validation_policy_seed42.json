@@ -1,0 +1,25 @@
+{
+  "calibration_seed": 42,
+  "validation_seeds": [
+    43,
+    44
+  ],
+  "config_sha256": "33A252CADFDF9959FC3E725A8D7DBC59DF48B0E1F28CF57F6A2A23B7EAB40325",
+  "high_policy": "BOTH_HIGH",
+  "low_policy": "BOTH_LOW",
+  "other_policy": "KEEP_CURRENT_PLAN",
+  "consecutive_high_windows": 3,
+  "consecutive_low_windows": 3,
+  "minimum_switch_interval_s": 180,
+  "command_validity_s": 120,
+  "enabled_junctions": [
+    "K1",
+    "K2"
+  ],
+  "disabled_junctions": [
+    "K3"
+  ],
+  "expected_validation_windows": 3600,
+  "thresholds_locked": true,
+  "frozen_at_utc": "2026-12-21T14:46:00.8712194Z"
+}

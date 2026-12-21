@@ -1,0 +1,1907 @@
+{
+    "config_sha256": "33A252CADFDF9959FC3E725A8D7DBC59DF48B0E1F28CF57F6A2A23B7EAB40325",
+    "calibration_seed": 42,
+    "validation_seeds": [
+        43,
+        44
+    ],
+    "total_windows": 3600,
+    "total_groups": 30,
+    "control_policy": "BOTH_HIGH",
+    "control_commands_generated": 0,
+    "data_integrity_passed": true,
+    "behavioral_checks": [
+        {
+            "scenario": "S1",
+            "seed": 43,
+            "junction": "K1",
+            "check": "no_persistent_high",
+            "passed": true,
+            "trigger_time_s": null
+        },
+        {
+            "scenario": "S1",
+            "seed": 43,
+            "junction": "K2",
+            "check": "no_persistent_high",
+            "passed": true,
+            "trigger_time_s": null
+        },
+        {
+            "scenario": "S1",
+            "seed": 43,
+            "junction": "K3",
+            "check": "no_persistent_high",
+            "passed": true,
+            "trigger_time_s": null
+        },
+        {
+            "scenario": "S2",
+            "seed": 43,
+            "junction": "K1",
+            "check": "persistent_high_detected",
+            "passed": true,
+            "trigger_time_s": 750
+        },
+        {
+            "scenario": "S3",
+            "seed": 43,
+            "junction": "K2",
+            "check": "persistent_high_detected",
+            "passed": true,
+            "trigger_time_s": 720
+        },
+        {
+            "scenario": "S1",
+            "seed": 44,
+            "junction": "K1",
+            "check": "no_persistent_high",
+            "passed": true,
+            "trigger_time_s": null
+        },
+        {
+            "scenario": "S1",
+            "seed": 44,
+            "junction": "K2",
+            "check": "no_persistent_high",
+            "passed": true,
+            "trigger_time_s": null
+        },
+        {
+            "scenario": "S1",
+            "seed": 44,
+            "junction": "K3",
+            "check": "no_persistent_high",
+            "passed": true,
+            "trigger_time_s": null
+        },
+        {
+            "scenario": "S2",
+            "seed": 44,
+            "junction": "K1",
+            "check": "persistent_high_detected",
+            "passed": true,
+            "trigger_time_s": 750
+        },
+        {
+            "scenario": "S3",
+            "seed": 44,
+            "junction": "K2",
+            "check": "persistent_high_detected",
+            "passed": true,
+            "trigger_time_s": 720
+        }
+    ],
+    "behavioral_checks_passed": true,
+    "analysis": {
+        "groups": [
+            {
+                "run_id": "aa92c2f6-9f3e-43df-aded-e5007ad0416e",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 100,
+                        "medium": 16,
+                        "high": 4,
+                        "low_pct": 83.33,
+                        "medium_pct": 13.33,
+                        "high_pct": 3.33,
+                        "first_high_window": 27,
+                        "longest_high_streak": 1,
+                        "longest_high_duration_s": 30,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 100,
+                        "medium": 20,
+                        "high": 0,
+                        "low_pct": 83.33,
+                        "medium_pct": 16.67,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 100,
+                "agreement_pct": 83.33,
+                "combinations": {
+                    "high/low": 4,
+                    "low/low": 100,
+                    "medium/low": 16
+                },
+                "scenario_id": "K3_TEST",
+                "seed": 43,
+                "junction_id": "K1"
+            },
+            {
+                "run_id": "aa92c2f6-9f3e-43df-aded-e5007ad0416e",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 112,
+                        "medium": 4,
+                        "high": 4,
+                        "low_pct": 93.33,
+                        "medium_pct": 3.33,
+                        "high_pct": 3.33,
+                        "first_high_window": 24,
+                        "longest_high_streak": 1,
+                        "longest_high_duration_s": 30,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 112,
+                        "medium": 8,
+                        "high": 0,
+                        "low_pct": 93.33,
+                        "medium_pct": 6.67,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 112,
+                "agreement_pct": 93.33,
+                "combinations": {
+                    "high/low": 4,
+                    "low/low": 112,
+                    "medium/low": 4
+                },
+                "scenario_id": "K3_TEST",
+                "seed": 43,
+                "junction_id": "K2"
+            },
+            {
+                "run_id": "aa92c2f6-9f3e-43df-aded-e5007ad0416e",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 116,
+                        "medium": 1,
+                        "high": 3,
+                        "low_pct": 96.67,
+                        "medium_pct": 0.83,
+                        "high_pct": 2.5,
+                        "first_high_window": 24,
+                        "longest_high_streak": 1,
+                        "longest_high_duration_s": 30,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 116,
+                        "medium": 1,
+                        "high": 3,
+                        "low_pct": 96.67,
+                        "medium_pct": 0.83,
+                        "high_pct": 2.5,
+                        "first_high_window": 24,
+                        "longest_high_streak": 1,
+                        "longest_high_duration_s": 30,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 116,
+                        "medium": 1,
+                        "high": 3,
+                        "low_pct": 96.67,
+                        "medium_pct": 0.83,
+                        "high_pct": 2.5,
+                        "first_high_window": 24,
+                        "longest_high_streak": 1,
+                        "longest_high_duration_s": 30,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "high/high": 3,
+                    "low/low": 116,
+                    "medium/medium": 1
+                },
+                "scenario_id": "K3_TEST",
+                "seed": 43,
+                "junction_id": "K3"
+            },
+            {
+                "run_id": "27fc367a-71f1-4613-8bd5-32d6162197fa",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 100,
+                        "medium": 16,
+                        "high": 4,
+                        "low_pct": 83.33,
+                        "medium_pct": 13.33,
+                        "high_pct": 3.33,
+                        "first_high_window": 27,
+                        "longest_high_streak": 1,
+                        "longest_high_duration_s": 30,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 100,
+                        "medium": 20,
+                        "high": 0,
+                        "low_pct": 83.33,
+                        "medium_pct": 16.67,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 100,
+                "agreement_pct": 83.33,
+                "combinations": {
+                    "high/low": 4,
+                    "low/low": 100,
+                    "medium/low": 16
+                },
+                "scenario_id": "K3_TEST",
+                "seed": 44,
+                "junction_id": "K1"
+            },
+            {
+                "run_id": "27fc367a-71f1-4613-8bd5-32d6162197fa",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 113,
+                        "medium": 3,
+                        "high": 4,
+                        "low_pct": 94.17,
+                        "medium_pct": 2.5,
+                        "high_pct": 3.33,
+                        "first_high_window": 24,
+                        "longest_high_streak": 1,
+                        "longest_high_duration_s": 30,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 113,
+                        "medium": 7,
+                        "high": 0,
+                        "low_pct": 94.17,
+                        "medium_pct": 5.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 113,
+                "agreement_pct": 94.17,
+                "combinations": {
+                    "high/low": 4,
+                    "low/low": 113,
+                    "medium/low": 3
+                },
+                "scenario_id": "K3_TEST",
+                "seed": 44,
+                "junction_id": "K2"
+            },
+            {
+                "run_id": "27fc367a-71f1-4613-8bd5-32d6162197fa",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 115,
+                        "medium": 2,
+                        "high": 3,
+                        "low_pct": 95.83,
+                        "medium_pct": 1.67,
+                        "high_pct": 2.5,
+                        "first_high_window": 24,
+                        "longest_high_streak": 1,
+                        "longest_high_duration_s": 30,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 115,
+                        "medium": 2,
+                        "high": 3,
+                        "low_pct": 95.83,
+                        "medium_pct": 1.67,
+                        "high_pct": 2.5,
+                        "first_high_window": 24,
+                        "longest_high_streak": 1,
+                        "longest_high_duration_s": 30,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 115,
+                        "medium": 2,
+                        "high": 3,
+                        "low_pct": 95.83,
+                        "medium_pct": 1.67,
+                        "high_pct": 2.5,
+                        "first_high_window": 24,
+                        "longest_high_streak": 1,
+                        "longest_high_duration_s": 30,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "high/high": 3,
+                    "low/low": 115,
+                    "medium/medium": 2
+                },
+                "scenario_id": "K3_TEST",
+                "seed": 44,
+                "junction_id": "K3"
+            },
+            {
+                "run_id": "aac6b7cd-13cc-418e-a1f4-a7ac12d9af75",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 107,
+                "agreement_pct": 89.17,
+                "combinations": {
+                    "low/low": 107,
+                    "medium/low": 13
+                },
+                "scenario_id": "MEDIUM_TEST",
+                "seed": 43,
+                "junction_id": "K1"
+            },
+            {
+                "run_id": "aac6b7cd-13cc-418e-a1f4-a7ac12d9af75",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 118,
+                        "medium": 2,
+                        "high": 0,
+                        "low_pct": 98.33,
+                        "medium_pct": 1.67,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 118,
+                        "medium": 2,
+                        "high": 0,
+                        "low_pct": 98.33,
+                        "medium_pct": 1.67,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 118,
+                "agreement_pct": 98.33,
+                "combinations": {
+                    "low/low": 118,
+                    "medium/low": 2
+                },
+                "scenario_id": "MEDIUM_TEST",
+                "seed": 43,
+                "junction_id": "K2"
+            },
+            {
+                "run_id": "aac6b7cd-13cc-418e-a1f4-a7ac12d9af75",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "MEDIUM_TEST",
+                "seed": 43,
+                "junction_id": "K3"
+            },
+            {
+                "run_id": "9db007f5-b2ae-4c7a-9447-25b702c86679",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 107,
+                "agreement_pct": 89.17,
+                "combinations": {
+                    "low/low": 107,
+                    "medium/low": 13
+                },
+                "scenario_id": "MEDIUM_TEST",
+                "seed": 44,
+                "junction_id": "K1"
+            },
+            {
+                "run_id": "9db007f5-b2ae-4c7a-9447-25b702c86679",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 118,
+                        "medium": 2,
+                        "high": 0,
+                        "low_pct": 98.33,
+                        "medium_pct": 1.67,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 118,
+                        "medium": 2,
+                        "high": 0,
+                        "low_pct": 98.33,
+                        "medium_pct": 1.67,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 118,
+                "agreement_pct": 98.33,
+                "combinations": {
+                    "low/low": 118,
+                    "medium/low": 2
+                },
+                "scenario_id": "MEDIUM_TEST",
+                "seed": 44,
+                "junction_id": "K2"
+            },
+            {
+                "run_id": "9db007f5-b2ae-4c7a-9447-25b702c86679",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "MEDIUM_TEST",
+                "seed": 44,
+                "junction_id": "K3"
+            },
+            {
+                "run_id": "53d11985-965f-4921-9340-268ace555c9f",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 107,
+                "agreement_pct": 89.17,
+                "combinations": {
+                    "low/low": 107,
+                    "medium/low": 13
+                },
+                "scenario_id": "S1",
+                "seed": 43,
+                "junction_id": "K1"
+            },
+            {
+                "run_id": "53d11985-965f-4921-9340-268ace555c9f",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "S1",
+                "seed": 43,
+                "junction_id": "K2"
+            },
+            {
+                "run_id": "53d11985-965f-4921-9340-268ace555c9f",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "S1",
+                "seed": 43,
+                "junction_id": "K3"
+            },
+            {
+                "run_id": "83188038-570e-45eb-b845-ff9a842766d5",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 107,
+                "agreement_pct": 89.17,
+                "combinations": {
+                    "low/low": 107,
+                    "medium/low": 13
+                },
+                "scenario_id": "S1",
+                "seed": 44,
+                "junction_id": "K1"
+            },
+            {
+                "run_id": "83188038-570e-45eb-b845-ff9a842766d5",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "S1",
+                "seed": 44,
+                "junction_id": "K2"
+            },
+            {
+                "run_id": "83188038-570e-45eb-b845-ff9a842766d5",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "S1",
+                "seed": 44,
+                "junction_id": "K3"
+            },
+            {
+                "run_id": "fd2c1cfe-7d56-442e-b178-fe580604d67f",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 57,
+                        "medium": 14,
+                        "high": 49,
+                        "low_pct": 47.5,
+                        "medium_pct": 11.67,
+                        "high_pct": 40.83,
+                        "first_high_window": 23,
+                        "longest_high_streak": 47,
+                        "longest_high_duration_s": 1410,
+                        "first_trigger_window": 25,
+                        "first_trigger_time_s": 750
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 62,
+                        "medium": 7,
+                        "high": 51,
+                        "low_pct": 51.67,
+                        "medium_pct": 5.83,
+                        "high_pct": 42.5,
+                        "first_high_window": 23,
+                        "longest_high_streak": 50,
+                        "longest_high_duration_s": 1500,
+                        "first_trigger_window": 25,
+                        "first_trigger_time_s": 750
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 57,
+                        "medium": 14,
+                        "high": 49,
+                        "low_pct": 47.5,
+                        "medium_pct": 11.67,
+                        "high_pct": 40.83,
+                        "first_high_window": 23,
+                        "longest_high_streak": 47,
+                        "longest_high_duration_s": 1410,
+                        "first_trigger_window": 25,
+                        "first_trigger_time_s": 750
+                    }
+                },
+                "agreement_count": 113,
+                "agreement_pct": 94.17,
+                "combinations": {
+                    "high/high": 49,
+                    "low/low": 57,
+                    "medium/high": 2,
+                    "medium/low": 5,
+                    "medium/medium": 7
+                },
+                "scenario_id": "S2",
+                "seed": 43,
+                "junction_id": "K1"
+            },
+            {
+                "run_id": "fd2c1cfe-7d56-442e-b178-fe580604d67f",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "S2",
+                "seed": 43,
+                "junction_id": "K2"
+            },
+            {
+                "run_id": "fd2c1cfe-7d56-442e-b178-fe580604d67f",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "S2",
+                "seed": 43,
+                "junction_id": "K3"
+            },
+            {
+                "run_id": "96480325-1a8d-4de2-a475-310b24abe500",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 57,
+                        "medium": 14,
+                        "high": 49,
+                        "low_pct": 47.5,
+                        "medium_pct": 11.67,
+                        "high_pct": 40.83,
+                        "first_high_window": 23,
+                        "longest_high_streak": 47,
+                        "longest_high_duration_s": 1410,
+                        "first_trigger_window": 25,
+                        "first_trigger_time_s": 750
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 62,
+                        "medium": 7,
+                        "high": 51,
+                        "low_pct": 51.67,
+                        "medium_pct": 5.83,
+                        "high_pct": 42.5,
+                        "first_high_window": 23,
+                        "longest_high_streak": 50,
+                        "longest_high_duration_s": 1500,
+                        "first_trigger_window": 25,
+                        "first_trigger_time_s": 750
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 57,
+                        "medium": 14,
+                        "high": 49,
+                        "low_pct": 47.5,
+                        "medium_pct": 11.67,
+                        "high_pct": 40.83,
+                        "first_high_window": 23,
+                        "longest_high_streak": 47,
+                        "longest_high_duration_s": 1410,
+                        "first_trigger_window": 25,
+                        "first_trigger_time_s": 750
+                    }
+                },
+                "agreement_count": 113,
+                "agreement_pct": 94.17,
+                "combinations": {
+                    "high/high": 49,
+                    "low/low": 57,
+                    "medium/high": 2,
+                    "medium/low": 5,
+                    "medium/medium": 7
+                },
+                "scenario_id": "S2",
+                "seed": 44,
+                "junction_id": "K1"
+            },
+            {
+                "run_id": "96480325-1a8d-4de2-a475-310b24abe500",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "S2",
+                "seed": 44,
+                "junction_id": "K2"
+            },
+            {
+                "run_id": "96480325-1a8d-4de2-a475-310b24abe500",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "S2",
+                "seed": 44,
+                "junction_id": "K3"
+            },
+            {
+                "run_id": "a31c788c-1fc5-4c6c-a012-a6dfc5ef1de2",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 107,
+                "agreement_pct": 89.17,
+                "combinations": {
+                    "low/low": 107,
+                    "medium/low": 13
+                },
+                "scenario_id": "S3",
+                "seed": 43,
+                "junction_id": "K1"
+            },
+            {
+                "run_id": "a31c788c-1fc5-4c6c-a012-a6dfc5ef1de2",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 40,
+                        "medium": 8,
+                        "high": 72,
+                        "low_pct": 33.33,
+                        "medium_pct": 6.67,
+                        "high_pct": 60.0,
+                        "first_high_window": 22,
+                        "longest_high_streak": 71,
+                        "longest_high_duration_s": 2130,
+                        "first_trigger_window": 24,
+                        "first_trigger_time_s": 720
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 39,
+                        "medium": 5,
+                        "high": 76,
+                        "low_pct": 32.5,
+                        "medium_pct": 4.17,
+                        "high_pct": 63.33,
+                        "first_high_window": 22,
+                        "longest_high_streak": 76,
+                        "longest_high_duration_s": 2280,
+                        "first_trigger_window": 24,
+                        "first_trigger_time_s": 720
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 39,
+                        "medium": 9,
+                        "high": 72,
+                        "low_pct": 32.5,
+                        "medium_pct": 7.5,
+                        "high_pct": 60.0,
+                        "first_high_window": 22,
+                        "longest_high_streak": 71,
+                        "longest_high_duration_s": 2130,
+                        "first_trigger_window": 24,
+                        "first_trigger_time_s": 720
+                    }
+                },
+                "agreement_count": 115,
+                "agreement_pct": 95.83,
+                "combinations": {
+                    "high/high": 72,
+                    "low/low": 39,
+                    "low/medium": 1,
+                    "medium/high": 4,
+                    "medium/medium": 4
+                },
+                "scenario_id": "S3",
+                "seed": 43,
+                "junction_id": "K2"
+            },
+            {
+                "run_id": "a31c788c-1fc5-4c6c-a012-a6dfc5ef1de2",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "S3",
+                "seed": 43,
+                "junction_id": "K3"
+            },
+            {
+                "run_id": "14171934-ad09-43eb-93d0-95ae58eb7e76",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 107,
+                        "medium": 13,
+                        "high": 0,
+                        "low_pct": 89.17,
+                        "medium_pct": 10.83,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 107,
+                "agreement_pct": 89.17,
+                "combinations": {
+                    "low/low": 107,
+                    "medium/low": 13
+                },
+                "scenario_id": "S3",
+                "seed": 44,
+                "junction_id": "K1"
+            },
+            {
+                "run_id": "14171934-ad09-43eb-93d0-95ae58eb7e76",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 40,
+                        "medium": 7,
+                        "high": 73,
+                        "low_pct": 33.33,
+                        "medium_pct": 5.83,
+                        "high_pct": 60.83,
+                        "first_high_window": 22,
+                        "longest_high_streak": 73,
+                        "longest_high_duration_s": 2190,
+                        "first_trigger_window": 24,
+                        "first_trigger_time_s": 720
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 39,
+                        "medium": 5,
+                        "high": 76,
+                        "low_pct": 32.5,
+                        "medium_pct": 4.17,
+                        "high_pct": 63.33,
+                        "first_high_window": 22,
+                        "longest_high_streak": 76,
+                        "longest_high_duration_s": 2280,
+                        "first_trigger_window": 24,
+                        "first_trigger_time_s": 720
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 39,
+                        "medium": 8,
+                        "high": 73,
+                        "low_pct": 32.5,
+                        "medium_pct": 6.67,
+                        "high_pct": 60.83,
+                        "first_high_window": 22,
+                        "longest_high_streak": 73,
+                        "longest_high_duration_s": 2190,
+                        "first_trigger_window": 24,
+                        "first_trigger_time_s": 720
+                    }
+                },
+                "agreement_count": 116,
+                "agreement_pct": 96.67,
+                "combinations": {
+                    "high/high": 73,
+                    "low/low": 39,
+                    "low/medium": 1,
+                    "medium/high": 3,
+                    "medium/medium": 4
+                },
+                "scenario_id": "S3",
+                "seed": 44,
+                "junction_id": "K2"
+            },
+            {
+                "run_id": "14171934-ad09-43eb-93d0-95ae58eb7e76",
+                "windows": 120,
+                "summaries": {
+                    "junction": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "approach": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    },
+                    "both_high": {
+                        "windows": 120,
+                        "low": 120,
+                        "medium": 0,
+                        "high": 0,
+                        "low_pct": 100.0,
+                        "medium_pct": 0.0,
+                        "high_pct": 0.0,
+                        "first_high_window": null,
+                        "longest_high_streak": 0,
+                        "longest_high_duration_s": 0,
+                        "first_trigger_window": null,
+                        "first_trigger_time_s": null
+                    }
+                },
+                "agreement_count": 120,
+                "agreement_pct": 100.0,
+                "combinations": {
+                    "low/low": 120
+                },
+                "scenario_id": "S3",
+                "seed": 44,
+                "junction_id": "K3"
+            }
+        ],
+        "totals": {
+            "junction": {
+                "low": {
+                    "count": 3168,
+                    "percentage": 88.0
+                },
+                "medium": {
+                    "count": 167,
+                    "percentage": 4.64
+                },
+                "high": {
+                    "count": 265,
+                    "percentage": 7.36
+                }
+            },
+            "approach": {
+                "low": {
+                    "count": 3313,
+                    "percentage": 92.03
+                },
+                "medium": {
+                    "count": 27,
+                    "percentage": 0.75
+                },
+                "high": {
+                    "count": 260,
+                    "percentage": 7.22
+                }
+            },
+            "both_high": {
+                "low": {
+                    "count": 3166,
+                    "percentage": 87.94
+                },
+                "medium": {
+                    "count": 185,
+                    "percentage": 5.14
+                },
+                "high": {
+                    "count": 249,
+                    "percentage": 6.92
+                }
+            }
+        },
+        "seed_counts": {
+            "43": {
+                "junction": {
+                    "low": 1584,
+                    "medium": 84,
+                    "high": 132
+                },
+                "approach": {
+                    "low": 1657,
+                    "medium": 13,
+                    "high": 130
+                },
+                "both_high": {
+                    "low": 1583,
+                    "medium": 93,
+                    "high": 124
+                }
+            },
+            "44": {
+                "junction": {
+                    "low": 1584,
+                    "medium": 83,
+                    "high": 133
+                },
+                "approach": {
+                    "low": 1656,
+                    "medium": 14,
+                    "high": 130
+                },
+                "both_high": {
+                    "low": 1583,
+                    "medium": 92,
+                    "high": 125
+                }
+            }
+        },
+        "agreement_count": 3440,
+        "agreement_pct": 95.56,
+        "combinations": {
+            "high/high": 249,
+            "high/low": 16,
+            "low/low": 3166,
+            "low/medium": 2,
+            "medium/high": 11,
+            "medium/low": 131,
+            "medium/medium": 25
+        }
+    }
+}
