@@ -12,8 +12,8 @@
         "shuffle_partitions": 4,
         "timezone": "UTC",
         "trigger_interval": "5 seconds",
-        "checkpoint_location": "/checkpoints/traffic_metrics_v2",
-        "state_location": "/checkpoints/window_state_v2"
+        "checkpoint_location": "/checkpoints/traffic_metrics_v3",
+        "state_location": "/checkpoints/window_state_v3"
     },
     "metrics": {
         "input_schema_version": 1,

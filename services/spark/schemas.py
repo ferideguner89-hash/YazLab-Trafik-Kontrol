@@ -30,6 +30,7 @@ COMMON_FIELDS = [
 
 TRAFFIC_SCHEMA = StructType(
     COMMON_FIELDS + [
+        StructField("produced_at_utc", StringType(), True),
         StructField("lane_id", StringType(), False),
         StructField("vehicle_count", IntegerType(), False),
         StructField("halting_count", IntegerType(), False),

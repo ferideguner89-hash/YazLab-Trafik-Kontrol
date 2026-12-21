@@ -1,11 +1,8 @@
 from pyspark.sql import functions as F
 
-
-WINDOW_SIZE_S = 30
-SAMPLE_INTERVAL_S = 5
-
-EXPECTED_SNAPSHOT_COUNT = (
-    WINDOW_SIZE_S // SAMPLE_INTERVAL_S
+from spark_config import (
+    load_window_config,
+    validate_window_config,
 )
 
 
@@ -19,14 +16,41 @@ WINDOW_KEYS = [
 ]
 
 
-def calculate_window_metrics(snapshot_df):
+def calculate_window_metrics(
+    snapshot_df,
+    window_config=None,
+):
+    if window_config is None:
+        window_config = load_window_config()
+    else:
+        window_config = validate_window_config(
+            window_config
+        )
+
+    window_size_s = window_config[
+        "window_size_s"
+    ]
+
+    sample_interval_s = window_config[
+        "sample_interval_s"
+    ]
+
+    expected_snapshot_count = window_config[
+        "expected_snapshot_count"
+    ]
+
+    if "snapshot_produced_at_utc" not in snapshot_df.columns:
+        snapshot_df = snapshot_df.withColumn(
+            "snapshot_produced_at_utc",
+            F.lit(None).cast("timestamp"),
+        )
 
     df = snapshot_df.withColumn(
         "window_id",
         (
             F.floor(
                 (F.col("simulation_time") - 1)
-                / WINDOW_SIZE_S
+                / window_size_s
             ) + 1
         ).cast("int"),
     )
@@ -55,6 +79,11 @@ def calculate_window_metrics(snapshot_df):
         ),
 
         F.max("event_time").alias("event_time"),
+
+        F.max_by(
+            "snapshot_produced_at_utc",
+            "simulation_time",
+        ).alias("source_produced_at_utc"),
 
         F.countDistinct("plan_id").alias(
             "distinct_plan_count"
@@ -154,7 +183,7 @@ def calculate_window_metrics(snapshot_df):
                 (F.col("simulation_time") > 0)
                 & (
                     F.col("simulation_time")
-                    % SAMPLE_INTERVAL_S == 0
+                    % sample_interval_s == 0
                 ),
                 1,
             ).otherwise(0)
@@ -166,15 +195,15 @@ def calculate_window_metrics(snapshot_df):
         .withColumn(
             "window_start_s",
             (F.col("window_id") - 1)
-            * WINDOW_SIZE_S,
+            * window_size_s,
         )
         .withColumn(
             "window_end_s",
-            F.col("window_id") * WINDOW_SIZE_S,
+            F.col("window_id") * window_size_s,
         )
         .withColumn(
             "expected_snapshot_count",
-            F.lit(EXPECTED_SNAPSHOT_COUNT),
+            F.lit(expected_snapshot_count),
         )
         .withColumn(
             "plan_changed",
@@ -184,30 +213,40 @@ def calculate_window_metrics(snapshot_df):
             "window_complete",
             (
                 F.col("snapshot_count")
-                == EXPECTED_SNAPSHOT_COUNT
+                == expected_snapshot_count
             )
             & (
                 F.col("unique_snapshot_count")
-                == EXPECTED_SNAPSHOT_COUNT
+                == expected_snapshot_count
             )
             & (
                 F.col("complete_snapshot_count")
-                == EXPECTED_SNAPSHOT_COUNT
+                == expected_snapshot_count
             )
             & (
                 F.col("aligned_snapshot_count")
-                == EXPECTED_SNAPSHOT_COUNT
+                == expected_snapshot_count
             )
             & (
                 F.col("first_simulation_time")
                 == F.col("window_start_s")
-                + SAMPLE_INTERVAL_S
+                + sample_interval_s
             )
             & (
                 F.col("last_simulation_time")
                 == F.col("window_end_s")
             ),
         )
+    )
+
+    window_df = window_df.withColumn(
+        "source_produced_at_utc",
+        F.when(
+            F.col("window_complete"),
+            F.col("source_produced_at_utc"),
+        ).otherwise(
+            F.lit(None).cast("timestamp")
+        ),
     )
 
     return window_df

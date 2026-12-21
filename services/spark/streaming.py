@@ -1,6 +1,5 @@
 import json
 import os
-from pathlib import Path
 
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -9,18 +8,13 @@ from schemas import TRAFFIC_SCHEMA
 from metrics import calculate_snapshot_metrics
 from window_metrics import calculate_window_metrics
 from window_state import WindowState
+from checkpoint_guard import ensure_checkpoint_compatibility
 
-def load_config():
-    config_path = Path(
-        os.getenv(
-            "STREAMING_CONFIG_PATH",
-            "/app/config/streaming_config.json",
-        )
-    )
-
-    with config_path.open("r", encoding="utf-8") as file:
-        return json.load(file)
-
+from spark_config import (
+    load_streaming_config,
+    load_network_config,
+    validate_window_config,
+)
 
 def create_spark_session(config):
     spark_config = config["spark"]
@@ -44,7 +38,6 @@ def create_spark_session(config):
     spark.sparkContext.setLogLevel("WARN")
 
     return spark
-
 
 def read_traffic_stream(spark, config):
     kafka_config = config["kafka"]
@@ -154,30 +147,24 @@ def validate_traffic_stream(traffic_df, config):
         ),
     )
 
-def load_measurement_lanes():
-    config_path = Path(
-        os.getenv(
-            "MEASUREMENT_CONFIG_PATH",
-            "/app/config/ortak_olcum_tanimi.json",
-        )
-    )
-
-    with config_path.open("r", encoding="utf-8") as file:
-        measurement_config = json.load(file)
-
-    return {
-        junction_id: set(details["measurement_lanes"])
-        for junction_id, details in measurement_config.items()
-    }
-
-def process_batch(batch_df, batch_id, config):
+def process_batch(
+    batch_df,
+    batch_id,
+    config,
+    network_config,
+    window_config,
+):
     metrics_config = config["metrics"]
     kafka_config = config["kafka"]
 
-    window_size = metrics_config["window_size_s"]
-    sample_interval = metrics_config["sample_interval_s"]
+    window_size = window_config["window_size_s"]
+    sample_interval = window_config["sample_interval_s"]
 
-    measurement_lanes = load_measurement_lanes()
+    measurement_lanes = {
+        junction_id: set(lanes)
+        for junction_id, lanes
+        in network_config["measurement_lanes"].items()
+    }
 
     state = WindowState(
         config["spark"]["state_location"]
@@ -313,11 +300,13 @@ def process_batch(batch_df, batch_id, config):
             )
 
             snapshot_df = calculate_snapshot_metrics(
-                traffic_df
+                traffic_df,
+                network_config=network_config,
             )
 
             window_df = calculate_window_metrics(
-                snapshot_df
+                snapshot_df,
+                window_config=window_config,
             )
 
             complete_df = (
@@ -417,7 +406,38 @@ def process_batch(batch_df, batch_id, config):
         state.close()
 
 def main():
-    config = load_config()
+    config = load_streaming_config()
+
+    network_config = load_network_config()
+
+    window_config = validate_window_config(
+        config["metrics"]
+    )
+
+    compatibility = ensure_checkpoint_compatibility(
+        config,
+        network_config,
+        window_config,
+    )
+
+    print(
+        "[CHECKPOINT] Compatibility status: "
+        f"{compatibility['status']}",
+        flush=True,
+    )
+
+    print(
+        "[CHECKPOINT] Pair ID: "
+        f"{compatibility['pair_id']}",
+        flush=True,
+    )
+
+    print(
+        "[CHECKPOINT] Configuration SHA256: "
+        f"{compatibility['config_sha256']}",
+        flush=True,
+    )
+
     spark = create_spark_session(config)
 
     query = None
@@ -445,6 +465,8 @@ def main():
                     batch_df,
                     batch_id,
                     config,
+                    network_config,
+                    window_config,
                 )
             )
             .outputMode("append")

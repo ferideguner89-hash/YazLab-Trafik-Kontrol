@@ -1,35 +1,6 @@
 from pyspark.sql import functions as F
 
-
-# ============================================================
-# Junction configuration
-# ============================================================
-
-EXPECTED_LANE_COUNTS = {
-    "K1": 12,
-    "K2": 9,
-    "K3": 6,
-}
-
-APPROACH_LANES = {
-    "K1": [
-        "884865507#5_0",
-        "884865507#5_1",
-        "884865507#6_0",
-        "884865507#6_1",
-        "884865507#7_0",
-        "884865507#7_1",
-    ],
-    "K2": [
-        "192776700#8_0",
-        "192776700#9_0",
-        "192776700#10_0",
-    ],
-    "K3": [
-        "59871343#7_0",
-        "59871343#7_1",
-    ],
-}
+from spark_config import load_network_config
 
 
 SNAPSHOT_KEYS = [
@@ -48,24 +19,90 @@ SNAPSHOT_KEYS = [
 # Junction snapshot metrics
 # ============================================================
 
-def calculate_snapshot_metrics(traffic_df):
+def calculate_snapshot_metrics(
+    traffic_df,
+    network_config=None,
+):
+    if network_config is None:
+        network_config = load_network_config()
+
+
+    if "produced_at_utc" not in traffic_df.columns:
+        traffic_df = traffic_df.withColumn(
+            "produced_at_utc",
+            F.lit(None).cast("string"),
+        )
+
+    traffic_df = traffic_df.withColumn(
+        "_parsed_produced_at_utc",
+        F.when(
+            F.col("produced_at_utc").rlike(
+                r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$"
+            ),
+            F.try_to_timestamp(
+                F.col("produced_at_utc")
+            ),
+        ),
+    )
+    expected_lane_counts = network_config[
+        "expected_lane_counts"
+    ]
+
+    measurement_lanes = network_config[
+        "measurement_lanes"
+    ]
+
+    approach_lanes = network_config[
+        "approach_lanes"
+    ]
+
+    measurement_condition = F.lit(False)
+
+    for junction_id, lanes in measurement_lanes.items():
+        measurement_condition = measurement_condition | (
+            (F.col("junction_id") == junction_id)
+            & F.col("lane_id").isin(list(lanes))
+        )
 
     approach_condition = F.lit(False)
 
-    for junction_id, lanes in APPROACH_LANES.items():
+    for junction_id, lanes in approach_lanes.items():
         approach_condition = approach_condition | (
             (F.col("junction_id") == junction_id)
-            & F.col("lane_id").isin(lanes)
+            & F.col("lane_id").isin(list(lanes))
         )
 
-    df = traffic_df.withColumn(
-        "is_target_approach",
-        approach_condition,
+    df = (
+        traffic_df
+        .withColumn(
+            "is_valid_measurement_lane",
+            F.coalesce(
+                measurement_condition,
+                F.lit(False),
+            ),
+        )
+        .withColumn(
+            "is_target_approach",
+            approach_condition,
+        )
     )
 
     metrics_df = df.groupBy(*SNAPSHOT_KEYS).agg(
 
         F.count("*").alias("record_count"),
+
+        F.when(
+            F.count("_parsed_produced_at_utc")
+            == F.count("*"),
+            F.max("_parsed_produced_at_utc"),
+        ).alias("snapshot_produced_at_utc"),
+
+        F.sum(
+            F.when(
+                ~F.col("is_valid_measurement_lane"),
+                1,
+            ).otherwise(0)
+        ).alias("invalid_lane_count"),
 
         F.countDistinct("lane_id").alias(
             "measured_lane_count"
@@ -154,7 +191,7 @@ def calculate_snapshot_metrics(traffic_df):
         *[
             item
             for junction_id, count
-            in EXPECTED_LANE_COUNTS.items()
+            in expected_lane_counts.items()
             for item in (
                 F.lit(junction_id),
                 F.lit(count),
@@ -166,7 +203,7 @@ def calculate_snapshot_metrics(traffic_df):
         *[
             item
             for junction_id, lanes
-            in APPROACH_LANES.items()
+            in approach_lanes.items()
             for item in (
                 F.lit(junction_id),
                 F.lit(len(lanes)),
@@ -200,6 +237,9 @@ def calculate_snapshot_metrics(traffic_df):
                 & (
                     F.col("approach_lane_count")
                     == F.col("expected_approach_lane_count")
+                )
+                & (
+                    F.col("invalid_lane_count") == 0
                 ),
                 F.lit(False),
             ),
@@ -207,6 +247,7 @@ def calculate_snapshot_metrics(traffic_df):
         .drop(
             "weighted_speed_sum",
             "speed_vehicle_count",
+            "invalid_lane_count",
         )
     )
 
