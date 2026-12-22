@@ -220,7 +220,13 @@ def compare_dataset(
         old_fields = set(old_record)
         new_fields = set(new_record)
 
-        if old_fields != new_fields:
+        expected_utc_extension = (
+            new_fields - old_fields == {"source_produced_at_utc"}
+            and not (old_fields - new_fields)
+            and new_record["source_produced_at_utc"] is None
+        )
+
+        if old_fields != new_fields and not expected_utc_extension:
             mismatches.append(
                 (
                     key,
