@@ -37,7 +37,7 @@ services:
         condition: service_healthy
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      KAFKA_TOPICS: "traffic.raw signals.raw traffic.metrics control.commands control.events"
+      KAFKA_TOPICS: "traffic.raw signals.raw traffic.metrics traffic.density control.commands control.events"
       KAFKA_PARTITIONS: 3
       KAFKA_REPLICATION_FACTOR: 1
     entrypoint: ["/bin/bash", "-ec"]
@@ -86,9 +86,50 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       SPARK_LOCAL_IP: "127.0.0.1"
       TZ: UTC
+    command:
+      - spark-submit
+      - --master
+      - local[2]
+      - --conf
+      - spark.jars.ivy=/ivy
+      - --conf
+      - spark.jars.ivySettings=/app/ivysettings.xml
+      - --packages
+      - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
+      - /app/streaming.py
+    volumes:
+      - spark_checkpoints:/checkpoints
+      - spark_ivy:/ivy
+    profiles:
+      - spark
+    restart: "no"
+
+  decision:
+    build:
+      context: .
+      dockerfile: services/decision/Dockerfile
+    image: traffic-decision:1.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      DECISION_DENSITY_TOPIC: traffic.density
+      DECISION_CONTROL_ENABLED: "${DECISION_CONTROL_ENABLED:-false}"
+      DECISION_ACTIVE_RUN_ID: "${DECISION_ACTIVE_RUN_ID:-}"
+      DECISION_CONSUMER_GROUP: "${DECISION_CONSUMER_GROUP:-traffic-decision-v1}"
+      DECISION_STATE_DIR: /decision-state
+      TZ: UTC
+    volumes:
+      - decision_state:/decision-state
     profiles:
       - spark
     restart: "no"
 
 volumes:
   kafka_data:
+  spark_checkpoints:
+  spark_ivy:
+  decision_state:

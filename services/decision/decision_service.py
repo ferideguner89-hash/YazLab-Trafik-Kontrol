@@ -10,6 +10,7 @@ from confluent_kafka import Consumer, Producer, KafkaError
 from .density import load_config
 from .decision_engine import DecisionEngine, canonical_uuid
 from .run_guard import claim_active_run
+from .density_message import build_density_message
 
 
 logging.basicConfig(
@@ -25,6 +26,11 @@ def load_runtime_config():
 
     kafka = config["kafka"]
     control = config["control"]
+
+    kafka["density_topic"] = os.getenv(
+        "DECISION_DENSITY_TOPIC",
+        kafka.get("density_topic", "traffic.density"),
+    )
 
     bootstrap = os.getenv("KAFKA_BOOTSTRAP_SERVERS")
 
@@ -105,6 +111,7 @@ class DecisionService:
         self.metrics_received = 0
         self.events_received = 0
         self.commands_published = 0
+        self.density_published = 0
         self.invalid_messages = 0
 
         self.consumer = Consumer({
@@ -188,6 +195,64 @@ class DecisionService:
             command["source_simulation_time"],
         )
 
+    def publish_density(self, density_message):
+        key = (
+            f'{density_message["run_id"]}|'
+            f'{density_message["junction_id"]}'
+        )
+
+        value = json.dumps(
+            density_message,
+            ensure_ascii=False,
+            allow_nan=False,
+            separators=(",", ":"),
+        ).encode("utf-8")
+
+        delivery = {
+            "completed": False,
+            "error": None,
+        }
+
+        def on_delivery(error, message):
+            delivery["completed"] = True
+            delivery["error"] = error
+
+        self.producer.produce(
+            topic=self.kafka.get(
+                "density_topic", "traffic.density"
+            ),
+            key=key.encode("utf-8"),
+            value=value,
+            on_delivery=on_delivery,
+        )
+
+        remaining = self.producer.flush(35)
+
+        if (
+            remaining != 0
+            or not delivery["completed"]
+            or delivery["error"] is not None
+        ):
+            raise RuntimeError(
+                "Density delivery not confirmed: "
+                f'{density_message["metric_id"]} | '
+                f'{delivery["error"]}'
+            )
+
+        self.density_published += 1
+
+        logger.info(
+            "DENSITY_PUBLISHED | run=%s | junction=%s | "
+            "window=%s | junction_density=%s | "
+            "approach_density=%s | valid=%s",
+            density_message["run_id"],
+            density_message["junction_id"],
+            density_message["window_id"],
+            density_message["junction_density_level"],
+            density_message["approach_density_level"],
+            density_message["valid"],
+        )
+
     def handle_metric(self, payload):
         self.metrics_received += 1
 
@@ -207,6 +272,19 @@ class DecisionService:
             if density else None,
             result["reason"],
         )
+
+        density_message = build_density_message(
+            payload, density
+        )
+
+        if density_message is not None:
+            self.publish_density(density_message)
+        else:
+            logger.warning(
+                "DENSITY_SKIPPED | metric=%s | reason=%s",
+                payload.get("metric_id"),
+                result["reason"],
+            )
 
         command = result["command"]
 
@@ -347,10 +425,11 @@ class DecisionService:
 
             logger.info(
                 "DECISION_SERVICE_STOPPED | metrics=%s | "
-                "events=%s | commands=%s | invalid=%s",
+                "events=%s | commands=%s | density=%s | invalid=%s",
                 self.metrics_received,
                 self.events_received,
                 self.commands_published,
+                self.density_published,
                 self.invalid_messages,
             )
 

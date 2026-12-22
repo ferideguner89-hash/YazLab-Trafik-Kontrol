@@ -14,6 +14,14 @@ Veri akışı:
 SUMO/TraCI -> traffic.raw -> Spark -> traffic.metrics
 -> Decision Service -> control.commands -> SUMO/TraCI
 
+Yogunluk izleme veri akisi:
+
+Decision Service -> traffic.density -> ClickHouse -> Grafana
+
+Yogunluk sonuclari fixed ve adaptive modlarda uretilir.
+ClickHouse ve Grafana ile canli entegrasyon ortak test
+asamasinda dogrulanacaktir.
+
 Kontrol geri bildirimi:
 
 SUMO/TraCI -> control.events -> Decision Service
@@ -28,7 +36,11 @@ kontrol bileşeninin sorumluluğundadır.
 |---|---|
 | services/decision/density.py | Yoğunluk sınıflandırması |
 | services/decision/decision_engine.py | Adaptif karar algoritması |
-| services/decision/decision_service.py | Kafka iletişimi |
+| services/decision/decision_service.py | Kafka iletisimi ve yogunluk yayini |
+| services/decision/density_message.py | 17 alanli yogunluk mesajinin olusturulmasi |
+| services/decision/density_message_test.py | Yogunluk mesaji birim testleri |
+| services/decision/density_kafka_integration_test.py | Fixed ve adaptive Kafka yogunluk testleri |
+| docker-compose.yml | Kafka, Spark ve Decision servislerinin orkestrasyonu |
 | services/decision/run_guard.py | Aynı aktif deneyin yeniden başlatılmasını önleme |
 | config/decision_config.json | Yoğunluk eşikleri ve kontrol parametreleri |
 | services/decision/Dockerfile | Karar servisi Docker imajı |
@@ -137,6 +149,12 @@ K3 eşikleri provisional statüsündedir. K3 için yoğunluk
 sınıflandırması yapılır ancak mevcut konfigürasyonda
 otomatik plan değişikliği üretilmez.
 
+K3 kalibrasyon ve dogrulama deneylerinde gerekli uc
+ardisik BOTH_HIGH kosulu dogrulanmadigi icin adaptif
+kontrol kapali tutulmustur. K3 yogunluk sonuclari fixed
+ve adaptive modlarda traffic.density topic'ine
+yayimlanmaya devam eder.
+
 Kavşak bazlı izinlerin açık olması tek başına kontrolü
 etkinleştirmez. Genel kontrol izninin de açılması gerekir.
 
@@ -168,10 +186,11 @@ applied geri bildirimiyle doğrulanır.
 | Topic | Yön | İçerik |
 |---|---|---|
 | traffic.metrics | Tüketim | Spark pencere metrikleri |
+| traffic.density | Uretim | Kavşak ve hedef yaklaşım yoğunluk sonuçları |
 | control.commands | Üretim | Sinyal planı değiştirme komutları |
 | control.events | Tüketim | Kontrol uygulama geri bildirimleri |
 
-Kontrol mesajlarında Kafka anahtarı:
+Kontrol ve yogunluk mesajlarinda Kafka anahtari:
 
 run_id|junction_id
 
@@ -193,6 +212,63 @@ Mesaj alanlarının ayrıntılı tanımları:
 
 - [Spark metrik sözleşmesi](spark_metrik_sozlesmesi_v2.md)
 - [Kontrol sözleşmesi](kontrol_sozlesmesi_v2.md)
+
+### 6.1. Yogunluk mesaji sozlesmesi
+
+traffic.density topic'i 3 partition ve 1 replication
+factor ile Kafka-init tarafindan olusturulur.
+
+Yogunluk mesajlari daha once paylasilan
+density_examples.jsonl ornekleriyle ayni 17 alani tasir.
+
+| Alan | Veri tipi |
+|---|---|
+| metric_id | string |
+| run_id | UUID string |
+| scenario_id | string |
+| seed | integer |
+| junction_id | string |
+| window_id | integer |
+| window_end_s | integer |
+| plan_id | string |
+| source_produced_at_utc | string veya null |
+| metrics_generated_at_utc | UTC string |
+| valid | boolean |
+| junction_density_level | string |
+| approach_density_level | string |
+| junction_result | object |
+| approach_result | object |
+| both_high | boolean |
+| both_low | boolean |
+
+junction_result ve approach_result nesneleri
+gosterge seviyelerini, gecerlik durumunu, yuksek
+gosterge sayisini, orta veya yuksek gosterge sayisini,
+kalibrasyon durumunu ve siniflandirma gerekcesini icerir.
+
+Kaynak metrik kimligi ve UTC alanlari korunur.
+
+both_high ve both_low alanlari yalnizca gecerli
+siniflandirmalarda ilgili iki yogunluk seviyesi
+birlikte saglandiginda true olur.
+
+| Mod | K1/K2/K3 yogunluk yayini | Kontrol komutu |
+|---|---|---|
+| fixed | Var | Yok |
+| adaptive | Var | Kosullar saglandiginda K1 ve K2 |
+
+K3 icin yogunluk yayini devam eder ancak otomatik
+kontrol komutu uretilmez.
+
+Yogunluk yayini genel adaptif kontrol izninden
+bagimsizdir. DECISION_CONTROL_ENABLED=false
+oldugunda da yogunluk sonuclari uretilir.
+
+Zorunlu mesaj alanlari eksikse yogunluk mesaji
+yayimlanmaz ve DENSITY_SKIPPED uyarisi kaydedilir.
+
+Yogunluk mesajlari idempotent producer ve acks=all
+ile gonderilir. Uctan uca exactly-once garantisi yoktur.
 
 ## 7. Kontrol geri bildirimleri
 
@@ -256,6 +332,7 @@ Karar servisi varsayılan konfigürasyonda kontrol komutu
 | DECISION_CONFIG_PATH | Alternatif konfigürasyon dosyası |
 | KAFKA_BOOTSTRAP_SERVERS | Kafka bağlantı adresi |
 | DECISION_CONSUMER_GROUP | Kafka tüketici grubu |
+| DECISION_DENSITY_TOPIC | Yogunluk cikis topic'i; varsayilan traffic.density |
 | DECISION_CONTROL_ENABLED | Genel kontrol izni |
 | DECISION_ACTIVE_RUN_ID | Kontrol edilecek deneyin UUID değeri |
 | DECISION_STATE_DIR | Aktif deney koruma dosyalarının dizini |
@@ -278,8 +355,59 @@ deney UUID değeri ile aynı olmalıdır.
 Kafka hazır olmalı ve karar servisi tüketici aboneliğini
 tamamlamadan canlı telemetri üretimi başlatılmamalıdır.
 
-Ortak Docker Compose entegrasyonunda karar servisi için
-kalıcı durum volume'u tanımlanmalıdır.
+### 9.1. Docker Compose ile calistirma
+
+Spark ve Decision servisleri spark profili altinda
+tanimlanmistir.
+
+Her iki servis Kafka'nin healthy olmasini ve
+Kafka-init isleminin basariyla tamamlanmasini bekler.
+
+Fixed deney icin PowerShell:
+
+    $env:DECISION_CONTROL_ENABLED = "false"
+    Remove-Item Env:DECISION_ACTIVE_RUN_ID -ErrorAction SilentlyContinue
+    docker compose --profile spark up -d --build decision
+    docker compose --profile spark up -d --build spark
+
+Adaptive deney icin PowerShell:
+
+    $env:DECISION_CONTROL_ENABLED = "true"
+    $env:DECISION_ACTIVE_RUN_ID = $runId
+    $env:DECISION_CONSUMER_GROUP = "traffic-decision-$runId"
+    docker compose --profile spark up -d --build decision
+    docker compose --profile spark up -d --build spark
+
+runId, SUMO deneyinde kullanilan gercek ve yeni UUID
+ile ayni olmalidir.
+
+Servislerin durumunu kontrol etmek icin:
+
+    docker compose --profile spark ps
+    docker compose --profile spark logs --tail 100 decision spark
+
+Decision servisi latest offset politikasi kullanir.
+Canli telemetri uretimi baslamadan once Kafka consumer
+aboneliginin ve Spark streaming sorgusunun hazir
+oldugu dogrulanmalidir.
+
+Spark servisi spark-submit komutuyla otomatik olarak
+streaming.py uygulamasini baslatir.
+
+| Volume | Amac |
+|---|---|
+| kafka_data | Kafka verilerinin korunmasi |
+| spark_checkpoints | Spark checkpoint ve pencere durumunun korunmasi |
+| spark_ivy | Spark Kafka bagimliliklarinin onbellegi |
+| decision_state | Aktif deney baslangic korumasi |
+
+Mevcut checkpoint kullanilacaksa checkpoint ve pencere
+durumu birlikte korunmalidir. Ayni checkpoint ile iki
+Spark Streaming uygulamasi es zamanli calistirilmamalidir.
+
+Yerel Compose gecis testinde mevcut Spark volume'lari
+harici bir override ile korunmustur. Bu makineye ozel
+override dosyasi Git deposuna dahil edilmemistir.
 
 ## 10. Yeniden başlatma güvenliği
 
@@ -406,6 +534,68 @@ SHA256 bütünlüğü doğrulanmıştır.
 
 Nihai yoğunluk regresyon testi başarılıdır.
 
+### 11.6. Yogunluk yayini ve Compose nihai testleri
+
+| Birim test grubu | Basarili test |
+|---|---:|
+| Decision Engine | 32/32 |
+| Density Message | 17/17 |
+| Density Classification | 64/64 |
+| Spark Configuration | 34/34 |
+| Configurable Metrics | 20/20 |
+| Checkpoint Guard | 11/11 |
+| Toplam | 178/178 |
+
+Izole Kafka topic'leriyle yapilan yogunluk testleri:
+
+| Kontrol | Fixed | Adaptive |
+|---|---:|---:|
+| Gonderilen metrik | 9 | 9 |
+| Yayimlanan yogunluk mesaji | 9 | 9 |
+| K1 yogunluk mesaji | 3 | 3 |
+| K2 yogunluk mesaji | 3 | 3 |
+| K3 yogunluk mesaji | 3 | 3 |
+| Kontrol komutu | 0 | 2 |
+| Mesaj alan sayisi | 17 | 17 |
+| Gecersiz mesaj | 0 | 0 |
+
+Her iki modda mesaj semasi, Kafka anahtari, UTC
+alanlarinin korunmasi ve yogunluk siniflandirmasi
+dogrulanmistir.
+
+Adaptive testte K1 ve K2 alternatif plan komutlari
+uretilmis, K3 kontrol komutu uretilmemistir.
+
+Yeni yogunluk yayini eklendikten sonra onceki Kafka
+kontrol ve geri bildirim testleri tekrar calistirilmistir.
+
+| Regresyon kontrolu | Sonuc |
+|---|---|
+| Islenen metrik | 11 |
+| Kontrol olayi | 3 |
+| Kontrol komutu | 2 |
+| Gecersiz mesaj | 0 |
+| Minimum plan degisim araligi | Basarili |
+| Varsayilan plana donus | Basarili |
+
+Eski sentetik regresyon metriklerinde
+metrics_generated_at_utc alani bulunmadigindan
+bu testte yogunluk mesaji uretilmemistir.
+Yogunluk yayini ayri fixed ve adaptive testlerde
+dogrulanmistir.
+
+Compose dogrulamalari:
+
+- traffic.density topic'i 3 partition ile dogrulandi.
+- Decision servisi Compose uzerinden baslatildi.
+- Spark Streaming Compose uzerinden baslatildi.
+- Mevcut Spark checkpoint ve Ivy volume'lari korundu.
+- Servislerde beklenmeyen yeniden baslatma gorulmedi.
+- Kalibrasyon konfigurasyonunun SHA256 degeri degismedi.
+
+Bu testler sentetik Kafka verileri ve mevcut yerel
+Spark checkpoint'i ile yapilmistir.
+
 ## 12. Sınırlamalar ve ortak entegrasyon
 
 - K3 adaptif kontrolü mevcut kalibrasyon politikası gereği kapalıdır.
@@ -415,13 +605,16 @@ Nihai yoğunluk regresyon testi başarılıdır.
 - Kafka topic'leri arasında küresel mesaj sıralaması garanti edilmez.
 - Eski veya sırası geçmiş metrikler yeni karar üretmez.
 - Gerçek SUMO uygulama sonuçları ortak entegrasyonda doğrulanmalıdır.
-- Nihai Docker Compose, ClickHouse ve Grafana entegrasyonu ortak çalışma kapsamındadır.
+- Kafka, Spark ve Decision icin Docker Compose tanimlari tamamlanmistir.
+- Compose Spark baslangici mevcut checkpoint ile dogrulanmistir; sifirdan kurulum testi yapilmamistir.
+- Canli SUMO, ClickHouse ve Grafana entegrasyonu ortak calisma kapsamindadir.
 - Gerçek uçtan uca gecikme ve sabit/adaptif performans karşılaştırmaları henüz bu testlerle doğrulanmış değildir.
 
 ## 13. Sonuç
 
 Bağımsız adaptif karar motoru, yoğunluk sınıflandırması,
-Kafka komut ve geri bildirim iletişimi, Docker çalıştırma
+Kafka yogunluk yayini, komut ve geri bildirim iletisimi,
+Docker Compose calistirma
 altyapısı ve yeniden başlatma koruması geliştirilmiştir.
 
 Birim testleri, izole Kafka entegrasyon testleri ve nihai
