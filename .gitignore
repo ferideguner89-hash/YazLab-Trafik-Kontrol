@@ -1,14 +1,28 @@
+# Aydin simulasyon sonuc dosyalari
+/simulation/aydin/*tripinfo.xml
+/simulation/aydin/*summary.xml
+/simulation/aydin/*statistics.xml
+/simulation/aydin/*fcd.xml
+/simulation/aydin/*queue.xml
+/simulation/aydin/*queue_reference.xml
+/simulation/aydin/*.jsonl
+/simulation/aydin/results/
+
 # Local sample datasets
 /data/samples/
 
 # Python
 __pycache__/
 *.pyc
+*.pyo
 .venv/
 venv/
+.pytest_cache/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 
 # Spark
 checkpoints/

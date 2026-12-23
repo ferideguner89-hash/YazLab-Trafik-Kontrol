@@ -1,0 +1,113 @@
+x-storage-environment: &storage-env
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_USER: traffic_user
+  CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-traffic_local_dev}
+  STORAGE_AUTO_OFFSET_RESET: earliest
+  TZ: UTC
+
+x-storage-consumer: &storage-consumer
+  image: traffic-storage:1.0
+  build:
+    context: ./services/storage
+  depends_on:
+    kafka-init:
+      condition: service_completed_successfully
+    clickhouse:
+      condition: service_healthy
+    clickhouse-init:
+      condition: service_completed_successfully
+  restart: unless-stopped
+
+services:
+  clickhouse:
+    image: clickhouse:26.8.61.11
+    container_name: traffic-clickhouse
+    ports:
+      - "127.0.0.1:8123:8123"
+    environment:
+      CLICKHOUSE_DB: traffic
+      CLICKHOUSE_USER: traffic_user
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-traffic_local_dev}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      TZ: UTC
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user \"$$CLICKHOUSE_USER\" --password \"$$CLICKHOUSE_PASSWORD\" --query 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+
+
+  clickhouse-init:
+    image: clickhouse:26.8.61.11
+    container_name: traffic-clickhouse-init
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    environment:
+      CLICKHOUSE_USER: traffic_user
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-traffic_local_dev}
+      GRAFANA_CLICKHOUSE_PASSWORD: ${GRAFANA_CLICKHOUSE_PASSWORD:-traffic_grafana_reader_dev}
+    volumes:
+      - ./storage/clickhouse/init:/schema:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        for file in /schema/*.sql; do
+          echo "Applying $$file"
+          clickhouse-client \
+            --host clickhouse \
+            --user "$$CLICKHOUSE_USER" \
+            --password "$$CLICKHOUSE_PASSWORD" \
+            --param_grafana_reader_password="$$GRAFANA_CLICKHOUSE_PASSWORD" \
+            --multiquery < "$$file"
+        done
+
+        clickhouse-client \
+          --host clickhouse \
+          --user grafana_reader \
+          --password "$$GRAFANA_CLICKHOUSE_PASSWORD" \
+          --query "SELECT count() FROM traffic.traffic_metrics"
+
+        echo "CLICKHOUSE SCHEMA READY"
+    restart: "no"
+
+  storage-metrics:
+    <<: *storage-consumer
+    container_name: traffic-storage-metrics
+    command: ["--kind", "metrics"]
+    environment:
+      <<: *storage-env
+      STORAGE_GROUP_ID: ${STORAGE_METRICS_GROUP_ID:-traffic-storage-metrics-v1}
+
+  storage-signals:
+    <<: *storage-consumer
+    container_name: traffic-storage-signals
+    command: ["--kind", "signals"]
+    environment:
+      <<: *storage-env
+      STORAGE_GROUP_ID: ${STORAGE_SIGNALS_GROUP_ID:-traffic-storage-signals-v1}
+
+  storage-events:
+    <<: *storage-consumer
+    container_name: traffic-storage-events
+    command: ["--kind", "events"]
+    environment:
+      <<: *storage-env
+      STORAGE_GROUP_ID: ${STORAGE_EVENTS_GROUP_ID:-traffic-storage-events-v1}
+
+  storage-density:
+    <<: *storage-consumer
+    container_name: traffic-storage-density
+    command: ["--kind", "density"]
+    environment:
+      <<: *storage-env
+      STORAGE_GROUP_ID: ${STORAGE_DENSITY_GROUP_ID:-traffic-storage-density-v1}
+
+volumes:
+  clickhouse_data:

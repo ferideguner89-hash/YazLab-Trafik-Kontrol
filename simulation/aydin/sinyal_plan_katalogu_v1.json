@@ -1,0 +1,379 @@
+{
+  "schema_version": 1,
+  "status": "draft_for_integration",
+  "cycle_s": 90,
+  "phase_order": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "yellow_s": 6,
+  "initial_plan_id": "fixed_offset45",
+  "junctions": {
+    "K1": {
+      "plans": {
+        "fixed_offset45": {
+          "tls": {
+            "1522241730": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGGrrrr",
+                "yyyrrrr",
+                "rrrGGGG",
+                "rrryyyy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "2235026743": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGGrrr",
+                "yyyrrr",
+                "rrrGGG",
+                "rrryyy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "8228661646": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGGrrr",
+                "yyyrrr",
+                "rrrGGG",
+                "rrryyy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "8228661647": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGrrG",
+                "yyrrG",
+                "rrGGG",
+                "rryyG"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            }
+          }
+        },
+        "k1_ana_yol_aday10": {
+          "tls": {
+            "1522241730": {
+              "program_id": "k1_ana_yol_aday10",
+              "durations_s": [
+                29,
+                6,
+                49,
+                6
+              ],
+              "states": [
+                "GGGrrrr",
+                "yyyrrrr",
+                "rrrGGGG",
+                "rrryyyy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "2235026743": {
+              "program_id": "k1_ana_yol_aday10",
+              "durations_s": [
+                29,
+                6,
+                49,
+                6
+              ],
+              "states": [
+                "GGGrrr",
+                "yyyrrr",
+                "rrrGGG",
+                "rrryyy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "8228661646": {
+              "program_id": "k1_ana_yol_aday10",
+              "durations_s": [
+                49,
+                6,
+                29,
+                6
+              ],
+              "states": [
+                "GGGrrr",
+                "yyyrrr",
+                "rrrGGG",
+                "rrryyy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "8228661647": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGrrG",
+                "yyrrG",
+                "rrGGG",
+                "rryyG"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            }
+          }
+        }
+      },
+      "alternative_validated": true,
+      "priority_measurement_lanes": [
+        "884865507#5_0",
+        "884865507#5_1",
+        "884865507#6_0",
+        "884865507#6_1",
+        "884865507#7_0",
+        "884865507#7_1"
+      ]
+    },
+    "K2": {
+      "plans": {
+        "fixed_offset45": {
+          "tls": {
+            "2235026471": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGrr",
+                "yyrr",
+                "rrGG",
+                "rryy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "2235026474": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGrr",
+                "yyrr",
+                "rrGG",
+                "rryy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "8228661655": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGrr",
+                "yyrr",
+                "rrGG",
+                "rryy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "8228661656": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGrr",
+                "yyrr",
+                "rrGG",
+                "rryy"
+              ],
+              "initial_phase": 2,
+              "offset_s": 45
+            }
+          }
+        },
+        "k2_yan_yol_aday10": {
+          "tls": {
+            "2235026471": {
+              "program_id": "k2_yan_yol_aday10",
+              "durations_s": [
+                29,
+                6,
+                49,
+                6
+              ],
+              "states": [
+                "GGrr",
+                "yyrr",
+                "rrGG",
+                "rryy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "2235026474": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGrr",
+                "yyrr",
+                "rrGG",
+                "rryy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "8228661655": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGrr",
+                "yyrr",
+                "rrGG",
+                "rryy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "8228661656": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGrr",
+                "yyrr",
+                "rrGG",
+                "rryy"
+              ],
+              "initial_phase": 2,
+              "offset_s": 45
+            }
+          }
+        }
+      },
+      "alternative_validated": true,
+      "priority_measurement_lanes": [
+        "192776700#8_0",
+        "192776700#9_0",
+        "192776700#10_0"
+      ]
+    },
+    "K3": {
+      "plans": {
+        "fixed_offset45": {
+          "tls": {
+            "12175778325": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGGrr",
+                "yyyrr",
+                "rrrGG",
+                "rrryy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            },
+            "2033222259": {
+              "program_id": "0",
+              "durations_s": [
+                39,
+                6,
+                39,
+                6
+              ],
+              "states": [
+                "GGGrr",
+                "yyyrr",
+                "rrrGG",
+                "rrryy"
+              ],
+              "initial_phase": 0,
+              "offset_s": 0
+            }
+          }
+        }
+      },
+      "alternative_validated": false
+    }
+  },
+  "validation": {
+    "static_seeds": [
+      42,
+      43,
+      44
+    ],
+    "scripted_switch_seed": 42,
+    "closed_loop_validated": false,
+    "note": "K3 only has baseline; alternative plan not yet tested."
+  }
+}
