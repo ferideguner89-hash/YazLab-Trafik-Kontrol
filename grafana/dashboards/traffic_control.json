@@ -563,11 +563,170 @@
         "uid": "traffic-clickhouse",
         "type": "grafana-clickhouse-datasource"
       }
+    },
+    {
+      "title": "Uctan Uca Kontrol Gecikmesi",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 47
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "decimals": 3,
+          "min": 0,
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "pointSize": 5,
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "showPoints": "always",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "type": "timeseries",
+      "targets": [
+        {
+          "pluginVersion": "4.26.0",
+          "refId": "A",
+          "datasource": {
+            "uid": "traffic-clickhouse",
+            "type": "grafana-clickhouse-datasource"
+          },
+          "format": 0,
+          "rawSql": "\nWITH latest_run AS\n(\n    SELECT run_id\n    FROM traffic.traffic_metrics FINAL\n    GROUP BY run_id\n    ORDER BY max(metrics_generated_at_utc) DESC, run_id DESC\n    LIMIT 1\n)\n\nSELECT\n    applied_at_utc AS time,\n    junction_id AS Kavsak,\n    end_to_end_latency_ms AS value\nFROM traffic.control_events FINAL\nWHERE run_id IN (SELECT run_id FROM latest_run)\n  AND status = 'applied'\n  AND end_to_end_latency_ms IS NOT NULL\nORDER BY time, Kavsak\n",
+          "editorType": "sql",
+          "queryType": "timeseries"
+        }
+      ],
+      "id": 8,
+      "options": {
+        "tooltip": {
+          "sort": "none",
+          "mode": "multi"
+        },
+        "legend": {
+          "placement": "bottom",
+          "showLegend": true,
+          "displayMode": "list"
+        }
+      },
+      "datasource": {
+        "uid": "traffic-clickhouse",
+        "type": "grafana-clickhouse-datasource"
+      },
+      "description": "Kaynak veri uretiminden sinyal uygulamasina kadar gercek UTC gecikmesi."
+    },
+    {
+      "title": "Metrik Uretim Hizi (kayit/s)",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 47
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "decimals": 3,
+          "min": 0,
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "pointSize": 5,
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "showPoints": "always",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "type": "timeseries",
+      "targets": [
+        {
+          "pluginVersion": "4.26.0",
+          "refId": "A",
+          "datasource": {
+            "uid": "traffic-clickhouse",
+            "type": "grafana-clickhouse-datasource"
+          },
+          "format": 0,
+          "rawSql": "\nWITH latest_run AS\n(\n    SELECT run_id\n    FROM traffic.traffic_metrics FINAL\n    GROUP BY run_id\n    ORDER BY max(metrics_generated_at_utc) DESC, run_id DESC\n    LIMIT 1\n)\n\nSELECT\n    toStartOfInterval(\n        metrics_generated_at_utc,\n        INTERVAL 10 SECOND\n    ) AS time,\n    count() / 10.0 AS value\nFROM traffic.traffic_metrics FINAL\nWHERE run_id IN (SELECT run_id FROM latest_run)\nGROUP BY time\nORDER BY time\nWITH FILL STEP INTERVAL 10 SECOND\n",
+          "editorType": "sql",
+          "queryType": "timeseries"
+        }
+      ],
+      "id": 9,
+      "options": {
+        "tooltip": {
+          "sort": "none",
+          "mode": "multi"
+        },
+        "legend": {
+          "placement": "bottom",
+          "showLegend": true,
+          "displayMode": "list"
+        }
+      },
+      "datasource": {
+        "uid": "traffic-clickhouse",
+        "type": "grafana-clickhouse-datasource"
+      },
+      "description": "10 saniyelik gercek zaman araliginda uretilen metrik kayitlari / 10."
+    },
+    {
+      "title": "Veri Akisi Surekliligi",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 56
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "type": "table",
+      "targets": [
+        {
+          "pluginVersion": "4.26.0",
+          "refId": "A",
+          "datasource": {
+            "uid": "traffic-clickhouse",
+            "type": "grafana-clickhouse-datasource"
+          },
+          "format": 1,
+          "rawSql": "\nWITH latest_run AS\n(\n    SELECT run_id\n    FROM traffic.traffic_metrics FINAL\n    GROUP BY run_id\n    ORDER BY max(metrics_generated_at_utc) DESC, run_id DESC\n    LIMIT 1\n)\n\nSELECT *\nFROM\n(\n    SELECT\n        'Metrik' AS Veri,\n        junction_id AS Kavsak,\n        count() AS Kayit,\n        uniqExact(window_end_s) AS Pencere,\n        countIf(window_complete = 1) AS Gecerli\n    FROM traffic.traffic_metrics FINAL\n    WHERE run_id IN (SELECT run_id FROM latest_run)\n    GROUP BY junction_id\n\n    UNION ALL\n\n    SELECT\n        'Yogunluk' AS Veri,\n        junction_id AS Kavsak,\n        count() AS Kayit,\n        uniqExact(window_end_s) AS Pencere,\n        countIf(valid = 1) AS Gecerli\n    FROM traffic.traffic_density FINAL\n    WHERE run_id IN (SELECT run_id FROM latest_run)\n    GROUP BY junction_id\n)\nORDER BY Veri, Kavsak\n",
+          "editorType": "sql",
+          "queryType": "table"
+        }
+      ],
+      "id": 10,
+      "options": {
+        "showHeader": true
+      },
+      "datasource": {
+        "uid": "traffic-clickhouse",
+        "type": "grafana-clickhouse-datasource"
+      },
+      "description": "Kavsak basina kayit, benzersiz pencere ve gecerli pencere sayilari."
     }
   ],
   "refresh": "5s",
   "editable": false,
-  "version": 5,
+  "version": 6,
   "tags": [
     "YazLab",
     "SUMO",
