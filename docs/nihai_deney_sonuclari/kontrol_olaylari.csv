@@ -1,0 +1,13 @@
+﻿scenario,seed,mode,run_id,event_id,junction_id,status,previous_plan_id,active_plan_id,latency_ms
+S2,42,adaptive,693daab8-cf7a-47ac-90f9-37b51adaa7cb,2f23d43d-6e6f-4341-b416-33201af40677,K1,applied,fixed_offset45,k1_ana_yol_aday10,28381.841
+S2,42,adaptive,693daab8-cf7a-47ac-90f9-37b51adaa7cb,87e3c0a2-9963-4cf3-8a00-1bcfae522910,K1,applied,k1_ana_yol_aday10,fixed_offset45,27330.762
+S2,43,adaptive,0b14dd60-5484-4035-9b39-8274581f1d5b,05ce3836-cecf-45cc-8be3-0d855d4785b2,K1,applied,fixed_offset45,k1_ana_yol_aday10,26994.865999999998
+S2,43,adaptive,0b14dd60-5484-4035-9b39-8274581f1d5b,78f0bed4-db53-42d5-b9ef-d10e793a9663,K1,applied,k1_ana_yol_aday10,fixed_offset45,28003.719
+S2,44,adaptive,50fed3d0-9c8b-49da-89f2-dca1c9b7f2da,5e608fb1-1edb-4696-9bb3-afb3eaf0b652,K1,applied,fixed_offset45,k1_ana_yol_aday10,27102.638
+S2,44,adaptive,50fed3d0-9c8b-49da-89f2-dca1c9b7f2da,5a3b1139-4228-404a-909c-63e6de61006c,K1,applied,k1_ana_yol_aday10,fixed_offset45,26671.685
+S3,42,adaptive,de4ac336-8d46-418e-9933-715d6a0b4e81,657ea803-ecab-432a-901b-43499f793cf6,K2,applied,fixed_offset45,k2_yan_yol_aday10,8133.9980000000005
+S3,42,adaptive,de4ac336-8d46-418e-9933-715d6a0b4e81,d99e1c5a-2568-403a-b439-b25937f8b8c7,K2,applied,k2_yan_yol_aday10,fixed_offset45,25831.505
+S3,43,adaptive,284af047-1e54-42e4-b1d9-e63589c11bc2,ebd01a5c-6c69-41e1-8ad0-17e0028867ed,K2,applied,fixed_offset45,k2_yan_yol_aday10,11620.107
+S3,43,adaptive,284af047-1e54-42e4-b1d9-e63589c11bc2,0c9dcfc1-8b99-4d3c-b418-cddf92a3663b,K2,applied,k2_yan_yol_aday10,fixed_offset45,25910.857
+S3,44,adaptive,dc0ee522-0c23-475a-80a9-fb9fe56b4051,dbb2d9cf-8b70-4467-a163-e109dad0a65c,K2,applied,fixed_offset45,k2_yan_yol_aday10,5145.478
+S3,44,adaptive,dc0ee522-0c23-475a-80a9-fb9fe56b4051,8a0cdb5c-5366-4cde-af14-1b7ec08c8303,K2,applied,k2_yan_yol_aday10,fixed_offset45,33499.041
