@@ -1,4 +1,4 @@
-"""Live adaptive SUMO/Kafka runner. New run ID on every invocation."""
+"""Live adaptive SUMO/Kafka runner. Optional externally coordinated run ID."""
 import argparse
 import json
 import math
@@ -30,14 +30,34 @@ def correlated(c, key, validator, received):
         return False
 
 
+
+def source_snapshot_matches(raw_stamp, command_stamp):
+    try:
+        source = utc(raw_stamp)
+        command = utc(command_stamp)
+
+        source_ms = source.replace(
+            microsecond=(source.microsecond // 1000) * 1000
+        )
+
+        return command == source or command == source_ms
+
+    except (ValueError, TypeError, OverflowError):
+        return False
+
+
 def main():
     from confluent_kafka import Producer, Consumer, TopicPartition
     from confluent_kafka.admin import AdminClient
-    p=argparse.ArgumentParser(); p.add_argument('--scenario',choices=SCENARIOS,default='S2'); p.add_argument('--seed',type=int,default=42); p.add_argument('--duration',type=int,default=60); p.add_argument('--pace',type=float,default=1); p.add_argument('--test-only',action='store_true'); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('--scenario',choices=SCENARIOS,default='S2'); p.add_argument('--seed',type=int,default=42); p.add_argument('--duration',type=int,default=60); p.add_argument('--pace',type=float,default=1); p.add_argument('--test-only',action='store_true'); p.add_argument('--run-id',type=uuid.UUID,help='Shared simulation and decision run UUID'); p.add_argument('--decision-group'); a=p.parse_args()
     require(0<a.duration<=3600 and a.duration%5==0 and math.isfinite(a.pace) and a.pace>0,'Invalid duration/pace')
+    from deney_senkronizasyonu import DecisionBarrier, drain_commands
+    if a.decision_group:
+        require(a.duration % 30 == 0, 'Synchronized duration must be a multiple of 30')
     sys.path.append(os.path.join(os.environ['SUMO_HOME'],'tools')); import traci
-    catalog=load_catalog(); data,lengths=load_measurements(); run=str(uuid.uuid4()); out=BASE/'results'/'canli_adaptif'/run; out.mkdir(parents=True)
+    catalog=load_catalog(); data,lengths=load_measurements(); run=str(a.run_id or uuid.uuid4()); out=BASE/'results'/'canli_adaptif'/run; out.mkdir(parents=True)
     report=dict(run_id=run,scenario_id=a.scenario,seed=a.seed,duration_s=a.duration,pace=a.pace,test_only=a.test_only,complete=False,passed=False)
+    report.update(synchronized=bool(a.decision_group), decision_group=a.decision_group)
     def save(): (out/'report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     save(); add=prepare_programs(BASE,out/'plans.add.xml',catalog)
     config={'bootstrap.servers':os.getenv('KAFKA_BOOTSTRAP_SERVERS','localhost:9092'),'security.protocol':'PLAINTEXT'}
@@ -46,15 +66,33 @@ def main():
     producer=Producer({**config,'enable.idempotence':True,'acks':'all','message.timeout.ms':10000,'allow.auto.create.topics':False})
     consumer=Consumer({**config,'group.id':'simulation-'+run,'enable.auto.commit':False,'enable.auto.offset.store':False,'allow.auto.create.topics':False})
     counts=Counter(); delivered=Counter(); errors=[]; ignored=Counter(); pending_meta={}; stamps={}; started=False
+    barrier = None
+    positions = {}
+    buffered = []
+    feedback_offsets = {}
     def ack(err,msg):
         if err: errors.append(str(err))
-        else: delivered[msg.topic()]+=1
+        else:
+            delivered[msg.topic()] += 1
+            if barrier is not None and msg.topic() == 'control.events':
+                key = (msg.topic(), msg.partition())
+                feedback_offsets[key] = max(
+                    feedback_offsets.get(key, 0),
+                    msg.offset() + 1
+                )
     try:
         parts=[]
         for i in sorted(meta.topics['control.commands'].partitions):
             tp=TopicPartition('control.commands',i); _,high=consumer.get_watermark_offsets(tp,timeout=10); parts.append(TopicPartition(tp.topic,i,high))
         consumer.assign(parts)
-        traci.start(['sumo','-c',str(BASE/'aydin_test.sumocfg'),'--route-files',str(BASE/SCENARIOS[a.scenario][0]),'--additional-files',str(add),'--begin','0','--end',str(a.duration),'--step-length','1','--seed',str(a.seed),'--no-step-log','true','--tripinfo-output',str(out/'tripinfo.xml'),'--tripinfo-output.write-unfinished','true']); started=True
+        positions = {tp.partition: tp.offset for tp in parts}
+        if a.decision_group:
+            barrier = DecisionBarrier(
+                config['bootstrap.servers'],
+                a.decision_group,
+                run
+            )
+        traci.start(['sumo','-c',str(BASE/'aydin_test.sumocfg'),'--route-files',str(BASE/SCENARIOS[a.scenario][0]),'--additional-files',str(add),'--begin','0','--end',str(a.duration),'--step-length','1','--seed',str(a.seed),'--no-step-log','true','--tripinfo-output',str(out/'tripinfo.xml'),'--summary-output',str(out/'summary.xml'),'--tripinfo-output.write-unfinished','true']); started=True
         ctrl=SafePlanController(traci,catalog); validator=CommandValidator(run,a.scenario,a.seed,catalog)
         print('Run ID:',run,flush=True); print('Rapor klasoru:',out,flush=True)
         with ExitStack() as stack:
@@ -67,22 +105,57 @@ def main():
                 row=build_event(c,e,received,utc_now()); publish('control.events',row); print('Event:',e['junction_id'],e['status'],e['event_simulation_time'],flush=True)
             def outcome(c,t,received,status,reason):
                 j=c['junction_id']; return dict(command_id=c['command_id'],junction_id=j,target_plan_id=c['target_plan_id'],previous_plan_id=ctrl.active[j],active_plan_id=ctrl.active[j],received_simulation_time=received,event_simulation_time=t,changed_tls_ids=[],status=status,reason=reason)
-            departed=arrived=teleports=collisions=0
-            for t in range(1,a.duration+1):
-                start=time.monotonic(); traci.simulationStep(); require(traci.simulation.getTime()==t,'Time mismatch')
-                departed+=traci.simulation.getDepartedNumber(); arrived+=traci.simulation.getArrivedNumber(); teleports+=traci.simulation.getStartingTeleportNumber(); collisions+=traci.simulation.getCollidingVehiclesNumber()
+            def live_messages():
                 for _ in range(100):
-                    msg=consumer.poll(0)
-                    if msg is None: break
-                    require(not msg.error(),str(msg.error())); received=utc_now()
+                    msg = consumer.poll(0)
+                    if msg is None:
+                        break
+                    yield msg, utc_now()
+
+            def handle_commands(t, messages, terminal=False):
+                for msg, received in messages:
+                    require(not msg.error(), str(msg.error()))
                     try: c=json.loads(msg.value())
                     except (ValueError,TypeError,UnicodeError): ignored['malformed']+=1; continue
                     if not correlated(c,msg.key(),validator,received): ignored['uncorrelatable']+=1; continue
                     v=validator.validate(msg.value(),msg.key(),t,ctrl.active,ctrl.pending)
-                    if v.status=='accepted' and stamps.get(c['source_simulation_time'])!=c['source_produced_at_utc']:
+                    if v.status=='accepted' and not source_snapshot_matches(stamps.get(c['source_simulation_time']), c['source_produced_at_utc']):
                         emit(c,outcome(c,t,t,'rejected','source_snapshot_mismatch'),received); continue
-                    if v.status=='accepted': ctrl.enqueue(c,t); pending_meta[c['junction_id']]=(c,received)
+                    if v.status=='accepted' and terminal:
+                        emit(c,outcome(c,t,t,'rejected','run_ended_before_application'),received)
+                        continue
+                    if v.status=='accepted':
+                        ctrl.enqueue(c,t)
+                        pending_meta[c['junction_id']]=(c,received)
                     else: emit(c,outcome(c,t,t,v.status,v.reason),received)
+
+
+            def flush_and_feedback():
+                require(
+                    producer.flush(15)==0 and not errors,
+                    'Kafka delivery failure'
+                )
+
+                if barrier is not None and feedback_offsets:
+                    offsets = [
+                        TopicPartition(topic, partition, offset)
+                        for (topic, partition), offset
+                        in feedback_offsets.items()
+                    ]
+
+                    barrier.wait_committed(
+                        offsets, time.monotonic() + 120
+                    )
+
+                    feedback_offsets.clear()
+                    print('FEEDBACK BARRIER OK', flush=True)
+
+            departed=arrived=teleports=collisions=0
+            for t in range(1,a.duration+1):
+                start=time.monotonic(); traci.simulationStep(); require(traci.simulation.getTime()==t,'Time mismatch')
+                departed+=traci.simulation.getDepartedNumber(); arrived+=traci.simulation.getArrivedNumber(); teleports+=traci.simulation.getStartingTeleportNumber(); collisions+=traci.simulation.getCollidingVehiclesNumber()
+                handle_commands(t, buffered if barrier is not None else live_messages())
+                buffered = []
                 try: events=ctrl.step(t)
                 except Exception:
                     # Preserve completed outcomes even if a later junction fails.
@@ -103,15 +176,32 @@ def main():
                     raise
                 for e in events:
                     c,received=pending_meta.pop(e['junction_id']); emit(c,e,received)
+                if t==a.duration:
+                    for j,(c,received) in pending_meta.items():
+                        r=ctrl.pending[j][1]; emit(c,outcome(c,t,r,'rejected','run_ended_before_application'),received)
+                    pending_meta.clear()
+                    ctrl.pending.clear()
+                if barrier is not None and t % 5 == 0:
+                    flush_and_feedback()
                 if t%5==0:
                     rows,sigs=snapshot(traci,data,lengths,catalog,ctrl.active,run,a.scenario,a.seed,'adaptive',t); require(len(rows)==27 and len(sigs)==10,'Snapshot count')
                     stamps[t]=rows[0]['produced_at_utc']
                     for topic,records in [('traffic.raw',rows),('signals.raw',sigs)]:
                         for row in records: publish(topic,row)
-                if t==a.duration:
-                    for j,(c,received) in pending_meta.items():
-                        r=ctrl.pending[j][1]; emit(c,outcome(c,t,r,'rejected','run_ended_before_application'),received)
-                require(producer.flush(15)==0 and not errors,'Kafka delivery failure')
+                flush_and_feedback()
+
+                if barrier is not None and t % 30 == 0:
+                    barrier.wait_window(t)
+
+                    buffered = drain_commands(
+                        consumer, positions
+                    )
+
+                    if t == a.duration:
+                        handle_commands(t, buffered, terminal=True)
+                        buffered = []
+                        flush_and_feedback()
+
                 if t%5==0: print('Telemetry:',t,dict(counts),flush=True)
                 time.sleep(max(0,1/a.pace-(time.monotonic()-start)))
             require(counts['traffic.raw']==a.duration//5*27 and counts['signals.raw']==a.duration//5*10 and counts==delivered,'Delivery count mismatch')
@@ -122,8 +212,16 @@ def main():
         report.update(complete=False,passed=False,error=repr(exc)); raise
     finally:
         try:
-            producer.flush(15); consumer.close()
-            if started: traci.close()
+            try:
+                producer.flush(15)
+                consumer.close()
+            finally:
+                try:
+                    if barrier is not None:
+                        barrier.close()
+                finally:
+                    if started:
+                        traci.close()
         finally:
             report.update(sent=dict(counts),delivered=dict(delivered),ignored=dict(ignored),delivery_errors=errors); save()
     print('CANLI ADAPTIF KONTROL BASARILI',flush=True)

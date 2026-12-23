@@ -11,3 +11,12 @@
 # Python onbellek dosyalari
 __pycache__/
 *.pyc
+
+# Yerel ortam ve gecici dosyalar
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.pytest_cache/
+*.pyo

@@ -20,7 +20,15 @@ def main():
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--duration', type=int, default=60)
     parser.add_argument('--pace', type=float, default=1.0, help='Simulasyon saniyesi / gercek saniye; 0 hizli mod')
+    parser.add_argument('--run-id', type=uuid.UUID)
+    parser.add_argument('--decision-group')
     args = parser.parse_args()
+
+    if args.decision_group:
+        require(args.duration % 30 == 0,
+                'Synchronized duration must be a multiple of 30')
+        require(args.pace > 0,
+                'Synchronized pace must be positive')
     duration, pace, SEED, scenario = args.duration, args.pace, args.seed, args.scenario
     require(0 < duration <= 3600 and duration % INTERVAL == 0, 'Sure 5 katlari ve 3600 dahil olmali')
     require(math.isfinite(pace) and pace >= 0, 'Gecersiz pace')
@@ -29,7 +37,7 @@ def main():
     data, net_lengths = load_measurements()
     route = BASE / SCENARIOS[scenario][0]
     require(route.is_file(), 'Rota eksik')
-    run_id = str(uuid.uuid4())
+    run_id = str(args.run_id or uuid.uuid4())
     OUT = BASE / 'results' / 'canli_kafka' / run_id
     OUT.mkdir(parents=True)
     lane_name, signal_name = 'traffic.jsonl', 'signals.jsonl'
@@ -55,12 +63,23 @@ def main():
         producer.poll(0)
     print('Run ID:', run_id, flush=True)
     print('Rapor klasoru:', OUT, flush=True)
+    barrier = None
     traci.start(['sumo', '-c', str(BASE / 'aydin_test.sumocfg'),
         '--route-files', str(route), '--additional-files', str(BASE / 'aydin_k2_offset45.add.xml'),
         '--begin', '0', '--end', str(duration), '--step-length', '1', '--seed', str(SEED),
         '--no-step-log', 'true', '--tripinfo-output', str(trip), '--summary-output', str(summary),
         '--tripinfo-output.write-unfinished', 'true'])
     try:
+        if args.decision_group:
+            from deney_senkronizasyonu import DecisionBarrier
+
+            barrier = DecisionBarrier(
+                bootstrap,
+                args.decision_group,
+                run_id,
+                control_mode="fixed"
+            )
+
         require(set(net_lengths) <= set(traci.lane.getIDList()), 'TraCI serit listesinde eksik var')
         available_tls = set(traci.trafficlight.getIDList())
         for j, info in data.items():
@@ -74,13 +93,14 @@ def main():
         started = time.monotonic()
         with (OUT / lane_name).open('w', encoding='utf-8') as traffic, (OUT / signal_name).open('w', encoding='utf-8') as signals:
             for t in range(1, duration + 1):
+                step_started = time.monotonic()
                 traci.simulationStep()
                 require(traci.simulation.getTime() == t, 'Simulasyon zamani farkli')
                 departed += traci.simulation.getDepartedNumber()
                 arrived += traci.simulation.getArrivedNumber()
                 teleports += traci.simulation.getStartingTeleportNumber()
                 collisions += traci.simulation.getCollidingVehiclesNumber()
-                if pace > 0:
+                if pace > 0 and barrier is None:
                     time.sleep(max(0, started + t / pace - time.monotonic()))
                 if t % INTERVAL == 0:
                     common = {'schema_version': 1, 'run_id': run_id, 'scenario_id': scenario,
@@ -118,15 +138,38 @@ def main():
                             counts['signals'] += 1
                 if t % INTERVAL == 0:
                     require(producer.flush(15) == 0 and not errors, f"Kafka teslimat hatasi: {errors}")
+                if barrier is not None:
+                    if t % 30 == 0:
+                        barrier.wait_window(t)
+
+                    time.sleep(max(
+                        0, 1 / pace -
+                        (time.monotonic() - step_started)
+                    ))
+
                 if t % INTERVAL == 0:
                     print(f't={t:4d} | giren={departed} | bitiren={arrived}', flush=True)
     finally:
-        traci.close()
+        try:
+            if barrier is not None:
+                barrier.close()
+        finally:
+            traci.close()
     require(producer.flush(15) == 0 and not errors, f'Kafka teslimat hatasi: {errors}')
     expected = {'traffic.raw': duration // INTERVAL * 27, 'signals.raw': duration // INTERVAL * 10}
     require(dict(delivered) == expected and counts == {'traffic': expected['traffic.raw'], 'signals': expected['signals.raw']}, 'Mesaj sayisi farkli')
     require(teleports == collisions == 0, 'Simulasyon guvenlik kontrolu basarisiz')
+    if duration == 3600:
+        require(
+            departed == arrived == SCENARIOS[scenario][1],
+            'Vehicle completion mismatch'
+        )
+
     report = {'run_id': run_id, 'scenario_id': scenario, 'seed': SEED, 'duration_s': duration, 'pace': pace, 'expected': expected, 'delivered': dict(delivered), 'departed': departed, 'arrived': arrived, 'teleport_starts': teleports, 'collision_vehicle_step_count': collisions, 'complete': True}
+    report.update(
+        synchronized=bool(args.decision_group),
+        decision_group=args.decision_group
+    )
     (OUT / 'report.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     print(json.dumps(report, indent=2), flush=True)
     print('CANLI KAFKA PRODUCER TESTI BASARILI')

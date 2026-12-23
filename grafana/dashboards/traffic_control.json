@@ -1,0 +1,585 @@
+{
+  "panels": [
+    {
+      "title": "K1 - K2 - K3 Son Pencere Yogunluk Durumu",
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Genel_Yogunluk"
+            },
+            "properties": [
+              {
+                "value": [
+                  {
+                    "options": {
+                      "HIGH": {
+                        "text": "YUKSEK",
+                        "color": "red",
+                        "index": 2
+                      },
+                      "LOW": {
+                        "text": "DUSUK",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "VERI YOK": {
+                        "text": "VERI YOK",
+                        "color": "gray",
+                        "index": 3
+                      },
+                      "MEDIUM": {
+                        "text": "ORTA",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "GECERSIZ": {
+                        "text": "GECERSIZ",
+                        "color": "gray",
+                        "index": 4
+                      }
+                    },
+                    "type": "value"
+                  }
+                ],
+                "id": "mappings"
+              },
+              {
+                "value": {
+                  "type": "color-background"
+                },
+                "id": "custom.cellOptions"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yaklasim_Yogunlugu"
+            },
+            "properties": [
+              {
+                "value": [
+                  {
+                    "options": {
+                      "HIGH": {
+                        "text": "YUKSEK",
+                        "color": "red",
+                        "index": 2
+                      },
+                      "LOW": {
+                        "text": "DUSUK",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "VERI YOK": {
+                        "text": "VERI YOK",
+                        "color": "gray",
+                        "index": 3
+                      },
+                      "MEDIUM": {
+                        "text": "ORTA",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "GECERSIZ": {
+                        "text": "GECERSIZ",
+                        "color": "gray",
+                        "index": 4
+                      }
+                    },
+                    "type": "value"
+                  }
+                ],
+                "id": "mappings"
+              },
+              {
+                "value": {
+                  "type": "color-background"
+                },
+                "id": "custom.cellOptions"
+              }
+            ]
+          }
+        ],
+        "defaults": {}
+      },
+      "type": "table",
+      "targets": [
+        {
+          "pluginVersion": "4.26.0",
+          "refId": "A",
+          "datasource": {
+            "uid": "traffic-clickhouse",
+            "type": "grafana-clickhouse-datasource"
+          },
+          "format": 1,
+          "rawSql": "WITH latest_run AS\n(\n    SELECT run_id\n    FROM traffic.traffic_metrics FINAL\n    GROUP BY run_id\n    ORDER BY max(metrics_generated_at_utc) DESC, run_id DESC\n    LIMIT 1\n),\nlatest_metrics AS\n(\n    SELECT *\n    FROM traffic.traffic_metrics FINAL\n    WHERE run_id IN (SELECT run_id FROM latest_run)\n    ORDER BY window_id DESC, metrics_generated_at_utc DESC\n    LIMIT 1 BY junction_id\n),\ndensity AS\n(\n    SELECT *\n    FROM traffic.traffic_density FINAL\n    WHERE run_id IN (SELECT run_id FROM latest_run)\n)\nSELECT\n    k.junction_id AS Kavsak,\n    m.scenario_id AS Senaryo,\n    m.seed AS Seed,\n    m.control_mode AS Mod,\n    multiIf(\n        empty(ifNull(d.metric_id, '')), 'VERI YOK',\n        ifNull(d.valid, 0) = 0, 'GECERSIZ',\n        upperUTF8(ifNull(d.junction_density_level, 'VERI YOK'))\n    ) AS Genel_Yogunluk,\n    multiIf(\n        empty(ifNull(d.metric_id, '')), 'VERI YOK',\n        ifNull(d.valid, 0) = 0, 'GECERSIZ',\n        upperUTF8(ifNull(d.approach_density_level, 'VERI YOK'))\n    ) AS Yaklasim_Yogunlugu,\n    if(empty(ifNull(m.metric_id, '')), NULL, m.window_end_s)\n        AS Pencere_Sonu,\n    if(empty(ifNull(m.metric_id, '')), NULL, m.metrics_generated_at_utc)\n        AS Son_Guncelleme_UTC\nFROM\n(\n    SELECT arrayJoin(['K1', 'K2', 'K3']) AS junction_id\n) AS k\nLEFT JOIN latest_metrics AS m\n    ON k.junction_id = m.junction_id\nLEFT JOIN density AS d\n    ON m.metric_id = d.metric_id\nORDER BY k.junction_id",
+          "editorType": "sql",
+          "queryType": "table"
+        }
+      ],
+      "id": 1,
+      "options": {
+        "showHeader": true
+      },
+      "datasource": {
+        "uid": "traffic-clickhouse",
+        "type": "grafana-clickhouse-datasource"
+      }
+    },
+    {
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Aktif_Plan"
+            },
+            "properties": [
+              {
+                "value": [
+                  {
+                    "options": {
+                      "DOGRULANMADI": {
+                        "text": "DOGRULANMADI",
+                        "color": "gray",
+                        "index": 0
+                      }
+                    },
+                    "type": "value"
+                  }
+                ],
+                "id": "mappings"
+              },
+              {
+                "value": {
+                  "type": "color-text"
+                },
+                "id": "custom.cellOptions"
+              }
+            ]
+          }
+        ],
+        "defaults": {}
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "options": {
+        "showHeader": true
+      },
+      "type": "table",
+      "targets": [
+        {
+          "pluginVersion": "4.26.0",
+          "refId": "A",
+          "datasource": {
+            "uid": "traffic-clickhouse",
+            "type": "grafana-clickhouse-datasource"
+          },
+          "format": 1,
+          "rawSql": "WITH latest_run AS\n(\n    SELECT run_id\n    FROM traffic.traffic_metrics FINAL\n    GROUP BY run_id\n    ORDER BY max(metrics_generated_at_utc) DESC, run_id DESC\n    LIMIT 1\n),\nlatest_metrics AS\n(\n    SELECT *\n    FROM traffic.traffic_metrics FINAL\n    WHERE run_id IN (SELECT run_id FROM latest_run)\n    ORDER BY window_id DESC, metrics_generated_at_utc DESC\n    LIMIT 1 BY junction_id\n),\nlatest_signals AS\n(\n    SELECT\n        junction_id,\n        simulation_time,\n        arrayStringConcat(arraySort(groupUniqArray(plan_id)), ', ') AS active_plans,\n        uniqExact(tls_id) AS tls_count\n    FROM traffic.signal_states FINAL\n    WHERE run_id IN (SELECT run_id FROM latest_run)\n    GROUP BY junction_id, simulation_time\n    ORDER BY simulation_time DESC\n    LIMIT 1 BY junction_id\n)\nSELECT\n    k.junction_id AS Kavsak,\n    m.scenario_id AS Senaryo,\n    m.control_mode AS Kontrol_Modu,\n    if(empty(m.plan_id), 'VERI YOK', m.plan_id) AS Metrik_Plani,\n    if(empty(s.active_plans), 'DOGRULANMADI', s.active_plans) AS Aktif_Plan,\n    s.tls_count AS TLS_Sayisi,\n    m.window_end_s AS Pencere_Sonu\nFROM\n(\n    SELECT arrayJoin(['K1', 'K2', 'K3']) AS junction_id\n) AS k\nLEFT JOIN latest_metrics AS m\n    ON k.junction_id = m.junction_id\nLEFT JOIN latest_signals AS s\n    ON k.junction_id = s.junction_id\nORDER BY k.junction_id",
+          "editorType": "sql",
+          "queryType": "table"
+        }
+      ],
+      "description": "Metrik plani ve SUMO tarafindan bildirilen aktif sinyal plani",
+      "title": "K1 - K2 - K3 Aktif Sinyal Planlari",
+      "id": 2,
+      "datasource": {
+        "uid": "traffic-clickhouse",
+        "type": "grafana-clickhouse-datasource"
+      }
+    },
+    {
+      "title": "Ortalama Kuyruk Uzunlugu",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "decimals": 2,
+          "min": 0,
+          "unit": "lengthm",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "pointSize": 5,
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "showPoints": "always",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "type": "timeseries",
+      "targets": [
+        {
+          "pluginVersion": "4.26.0",
+          "refId": "A",
+          "datasource": {
+            "uid": "traffic-clickhouse",
+            "type": "grafana-clickhouse-datasource"
+          },
+          "format": 0,
+          "rawSql": "WITH latest_run AS\n(\n    SELECT run_id\n    FROM traffic.traffic_metrics FINAL\n    GROUP BY run_id\n    ORDER BY max(metrics_generated_at_utc) DESC, run_id DESC\n    LIMIT 1\n)\nSELECT\n    metrics_generated_at_utc AS time,\n    junction_id AS Kavsak,\n    avg_queue_extent_m AS value\nFROM traffic.traffic_metrics FINAL\nWHERE run_id IN (SELECT run_id FROM latest_run)\nORDER BY time, Kavsak",
+          "editorType": "sql",
+          "queryType": "timeseries"
+        }
+      ],
+      "id": 3,
+      "options": {
+        "tooltip": {
+          "sort": "none",
+          "mode": "multi"
+        },
+        "legend": {
+          "placement": "bottom",
+          "showLegend": true,
+          "displayMode": "list"
+        }
+      },
+      "datasource": {
+        "uid": "traffic-clickhouse",
+        "type": "grafana-clickhouse-datasource"
+      }
+    },
+    {
+      "title": "Ortalama Bekleme Suresi",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "decimals": 2,
+          "min": 0,
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "pointSize": 5,
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "showPoints": "always",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "type": "timeseries",
+      "targets": [
+        {
+          "pluginVersion": "4.26.0",
+          "refId": "A",
+          "datasource": {
+            "uid": "traffic-clickhouse",
+            "type": "grafana-clickhouse-datasource"
+          },
+          "format": 0,
+          "rawSql": "WITH latest_run AS\n(\n    SELECT run_id\n    FROM traffic.traffic_metrics FINAL\n    GROUP BY run_id\n    ORDER BY max(metrics_generated_at_utc) DESC, run_id DESC\n    LIMIT 1\n)\nSELECT\n    metrics_generated_at_utc AS time,\n    junction_id AS Kavsak,\n    avg_waiting_time_s AS value\nFROM traffic.traffic_metrics FINAL\nWHERE run_id IN (SELECT run_id FROM latest_run)\nORDER BY time, Kavsak",
+          "editorType": "sql",
+          "queryType": "timeseries"
+        }
+      ],
+      "id": 4,
+      "options": {
+        "tooltip": {
+          "sort": "none",
+          "mode": "multi"
+        },
+        "legend": {
+          "placement": "bottom",
+          "showLegend": true,
+          "displayMode": "list"
+        }
+      },
+      "datasource": {
+        "uid": "traffic-clickhouse",
+        "type": "grafana-clickhouse-datasource"
+      }
+    },
+    {
+      "title": "Ortalama Arac Hizi",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 26
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "decimals": 2,
+          "min": 0,
+          "unit": "velocityms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "pointSize": 5,
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "showPoints": "always",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "type": "timeseries",
+      "targets": [
+        {
+          "pluginVersion": "4.26.0",
+          "refId": "A",
+          "datasource": {
+            "uid": "traffic-clickhouse",
+            "type": "grafana-clickhouse-datasource"
+          },
+          "format": 0,
+          "rawSql": "WITH latest_run AS\n(\n    SELECT run_id\n    FROM traffic.traffic_metrics FINAL\n    GROUP BY run_id\n    ORDER BY max(metrics_generated_at_utc) DESC, run_id DESC\n    LIMIT 1\n)\nSELECT\n    metrics_generated_at_utc AS time,\n    junction_id AS Kavsak,\n    avg_speed_mps AS value\nFROM traffic.traffic_metrics FINAL\nWHERE run_id IN (SELECT run_id FROM latest_run)\nORDER BY time, Kavsak",
+          "editorType": "sql",
+          "queryType": "timeseries"
+        }
+      ],
+      "id": 5,
+      "options": {
+        "tooltip": {
+          "sort": "none",
+          "mode": "multi"
+        },
+        "legend": {
+          "placement": "bottom",
+          "showLegend": true,
+          "displayMode": "list"
+        }
+      },
+      "datasource": {
+        "uid": "traffic-clickhouse",
+        "type": "grafana-clickhouse-datasource"
+      }
+    },
+    {
+      "title": "Ortalama Yol Doluluk Orani",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 26
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "decimals": 2,
+          "min": 0,
+          "unit": "percent",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "pointSize": 5,
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "showPoints": "always",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "fillOpacity": 10
+          }
+        }
+      },
+      "type": "timeseries",
+      "targets": [
+        {
+          "pluginVersion": "4.26.0",
+          "refId": "A",
+          "datasource": {
+            "uid": "traffic-clickhouse",
+            "type": "grafana-clickhouse-datasource"
+          },
+          "format": 0,
+          "rawSql": "WITH latest_run AS\n(\n    SELECT run_id\n    FROM traffic.traffic_metrics FINAL\n    GROUP BY run_id\n    ORDER BY max(metrics_generated_at_utc) DESC, run_id DESC\n    LIMIT 1\n)\nSELECT\n    metrics_generated_at_utc AS time,\n    junction_id AS Kavsak,\n    avg_occupancy_pct AS value\nFROM traffic.traffic_metrics FINAL\nWHERE run_id IN (SELECT run_id FROM latest_run)\nORDER BY time, Kavsak",
+          "editorType": "sql",
+          "queryType": "timeseries"
+        }
+      ],
+      "id": 6,
+      "options": {
+        "tooltip": {
+          "sort": "none",
+          "mode": "multi"
+        },
+        "legend": {
+          "placement": "bottom",
+          "showLegend": true,
+          "displayMode": "list"
+        }
+      },
+      "datasource": {
+        "uid": "traffic-clickhouse",
+        "type": "grafana-clickhouse-datasource"
+      }
+    },
+    {
+      "fieldConfig": {
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Durum"
+            },
+            "properties": [
+              {
+                "value": [
+                  {
+                    "options": {
+                      "accepted": {
+                        "text": "KABUL EDILDI",
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "failed": {
+                        "text": "BASARISIZ",
+                        "color": "red",
+                        "index": 3
+                      },
+                      "applied": {
+                        "text": "UYGULANDI",
+                        "color": "green",
+                        "index": 1
+                      },
+                      "noop": {
+                        "text": "DEGISIKLIK YOK",
+                        "color": "gray",
+                        "index": 5
+                      },
+                      "rejected": {
+                        "text": "REDDEDILDI",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "expired": {
+                        "text": "SURESI DOLDU",
+                        "color": "gray",
+                        "index": 4
+                      }
+                    },
+                    "type": "value"
+                  }
+                ],
+                "id": "mappings"
+              },
+              {
+                "value": {
+                  "type": "color-background"
+                },
+                "id": "custom.cellOptions"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gecikme_ms"
+            },
+            "properties": [
+              {
+                "value": "ms",
+                "id": "unit"
+              },
+              {
+                "value": 2,
+                "id": "decimals"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Guvenli_Gecis_s"
+            },
+            "properties": [
+              {
+                "value": "s",
+                "id": "unit"
+              }
+            ]
+          }
+        ],
+        "defaults": {
+          "noValue": "-"
+        }
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "options": {
+        "showHeader": true
+      },
+      "type": "table",
+      "targets": [
+        {
+          "pluginVersion": "4.26.0",
+          "refId": "A",
+          "datasource": {
+            "uid": "traffic-clickhouse",
+            "type": "grafana-clickhouse-datasource"
+          },
+          "format": 1,
+          "rawSql": "WITH latest_run AS\n(\n    SELECT run_id\n    FROM traffic.traffic_metrics FINAL\n    GROUP BY run_id\n    ORDER BY max(metrics_generated_at_utc) DESC, run_id DESC\n    LIMIT 1\n)\nSELECT\n    event_at_utc AS Olay_Zamani_UTC,\n    junction_id AS Kavsak,\n    command_seq AS Komut_Sirasi,\n    status AS Durum,\n    previous_plan_id AS Onceki_Plan,\n    target_plan_id AS Hedef_Plan,\n    active_plan_id AS Aktif_Plan,\n    source_simulation_time AS Kaynak_Sim_Saniyesi,\n    applied_simulation_time AS Uygulama_Sim_Saniyesi,\n    end_to_end_latency_ms AS Gecikme_ms,\n    safe_switch_wait_sim_s AS Guvenli_Gecis_s,\n    reason AS Aciklama\nFROM traffic.control_events FINAL\nWHERE run_id IN (SELECT run_id FROM latest_run)\nORDER BY event_at_utc DESC, event_id DESC\nLIMIT 500",
+          "editorType": "sql",
+          "queryType": "table"
+        }
+      ],
+      "description": "Karar motoru komutlari, uygulama durumlari ve uctan uca gecikmeler",
+      "title": "Kontrol Olaylari Zaman Cizelgesi",
+      "id": 7,
+      "datasource": {
+        "uid": "traffic-clickhouse",
+        "type": "grafana-clickhouse-datasource"
+      }
+    }
+  ],
+  "refresh": "5s",
+  "editable": false,
+  "version": 5,
+  "tags": [
+    "YazLab",
+    "SUMO",
+    "Traffic"
+  ],
+  "timezone": "utc",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "uid": "traffic-control",
+  "description": "K1, K2 ve K3 trafik izleme dashboardu",
+  "title": "Akilli Trafik Kontrol Sistemi",
+  "schemaVersion": 39
+}
