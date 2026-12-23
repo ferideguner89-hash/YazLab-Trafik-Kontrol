@@ -141,19 +141,19 @@ takip edilir.
 |---|---|---|---|
 | K1 | fixed_offset45 | k1_ana_yol_aday10 | Açık |
 | K2 | fixed_offset45 | k2_yan_yol_aday10 | Açık |
-| K3 | fixed_offset45 | k3_yan_yol_aday10 | Kapalı |
+| K3 | fixed_offset45 | k3_yan_yol_aday10 | Açık |
 
 K1 ve K2 eşikleri candidate statüsündedir.
 
-K3 eşikleri provisional statüsündedir. K3 için yoğunluk
-sınıflandırması yapılır ancak mevcut konfigürasyonda
-otomatik plan değişikliği üretilmez.
+K3 eşikleri provisional statüsündedir. Kalibrasyon
+deneylerinde üç ardışık BOTH_HIGH koşulu doğrulanmadığı
+için önceki yapılandırmada otomatik kontrol kapalı tutulmuştur.
 
-K3 kalibrasyon ve dogrulama deneylerinde gerekli uc
-ardisik BOTH_HIGH kosulu dogrulanmadigi icin adaptif
-kontrol kapali tutulmustur. K3 yogunluk sonuclari fixed
-ve adaptive modlarda traffic.density topic'ine
-yayimlanmaya devam eder.
+Birleşik sistemde K3 alternatif planının statik ve güvenli
+dinamik geçiş doğrulamaları incelenmiş, otomatik karar
+testleri başarılı olmuş ve K3 kontrolü etkinleştirilmiştir.
+Yoğunluk eşikleri değiştirilmemiştir.
+
 
 Kavşak bazlı izinlerin açık olması tek başına kontrolü
 etkinleştirmez. Genel kontrol izninin de açılması gerekir.
@@ -255,10 +255,10 @@ birlikte saglandiginda true olur.
 | Mod | K1/K2/K3 yogunluk yayini | Kontrol komutu |
 |---|---|---|
 | fixed | Var | Yok |
-| adaptive | Var | Kosullar saglandiginda K1 ve K2 |
+| adaptive | Var | Kosullar saglandiginda K1, K2 ve K3 |
 
-K3 icin yogunluk yayini devam eder ancak otomatik
-kontrol komutu uretilmez.
+K3 icin yogunluk yayini devam eder. Gerekli esik ve
+kontrol kosullari saglandiginda otomatik komut uretilir.
 
 Yogunluk yayini genel adaptif kontrol izninden
 bagimsizdir. DECISION_CONTROL_ENABLED=false
@@ -598,7 +598,7 @@ Spark checkpoint'i ile yapilmistir.
 
 ## 12. Sınırlamalar ve ortak entegrasyon
 
-- K3 adaptif kontrolü mevcut kalibrasyon politikası gereği kapalıdır.
+- K3 adaptif kontrolü etkinleştirilmiştir; gerçek trafik altında eşik tetiklenmesi henüz sınırlı doğrulamaya sahiptir.
 - Karar motoru durumu bellekte tutulur.
 - Aynı aktif deneyin otomatik yeniden başlatılması desteklenmez.
 - Geri bildirim kaybolduğunda bekleyen komut otomatik olarak yeniden gönderilmez.
@@ -622,3 +622,16 @@ Spark/yoğunluk regresyon testleri başarılıdır.
 
 Gerçek simülasyonla uçtan uca doğrulama ortak entegrasyon
 aşamasında tamamlanacaktır.
+
+
+## 13. Birlesik sistem entegrasyon guncellemesi
+
+- K1, K2 ve K3 adaptif kontrol kapsamindadir.
+- Yogunluk esikleri degistirilmemistir.
+- Toplam 116 birim testi basarili olmustur.
+- Fixed Kafka testinde 9 yogunluk mesaji ve 0 komut uretilmistir.
+- Adaptive Kafka testinde 9 yogunluk mesaji ve 3 komut uretilmistir.
+- Uc kavsak icin dogru alternatif plan secimi dogrulanmistir.
+- Temiz Docker ortaminda servis kurulumu dogrulanmistir.
+- K3 gercek trafik altinda otomatik tetiklenmesi henuz dogrulanmamistir.
+- Onceki kalibrasyon ve entegrasyon sonuclari tarihsel kanit olarak korunmustur.

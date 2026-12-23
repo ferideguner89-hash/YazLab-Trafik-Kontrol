@@ -8,7 +8,7 @@ import time
 import uuid
 from collections import Counter
 from contextlib import ExitStack
-from ortak_olcum_test import BASE, SCENARIOS, load_measurements, require
+from ortak_olcum_test import BASE, SCENARIOS, INTERVAL, load_measurements, require
 from kontrol_komut_dogrulama import CommandValidator, load_catalog, canonical_uuid, utc
 from kontrol_olay_uretimi import build_event, utc_now
 from guvenli_plan_uygulama import SafePlanController, prepare_programs
@@ -183,8 +183,8 @@ def main():
                     ctrl.pending.clear()
                 if barrier is not None and t % 5 == 0:
                     flush_and_feedback()
-                if t%5==0:
-                    rows,sigs=snapshot(traci,data,lengths,catalog,ctrl.active,run,a.scenario,a.seed,'adaptive',t); require(len(rows)==27 and len(sigs)==10,'Snapshot count')
+                if t%INTERVAL==0:
+                    rows,sigs=snapshot(traci,data,lengths,catalog,ctrl.active,run,a.scenario,a.seed,'adaptive',t); require(len(rows)==sum(len(info['measurement_lanes']) for info in data.values()) and len(sigs)==sum(len(info['tls_ids']) for info in data.values()),'Snapshot count')
                     stamps[t]=rows[0]['produced_at_utc']
                     for topic,records in [('traffic.raw',rows),('signals.raw',sigs)]:
                         for row in records: publish(topic,row)
@@ -202,9 +202,9 @@ def main():
                         buffered = []
                         flush_and_feedback()
 
-                if t%5==0: print('Telemetry:',t,dict(counts),flush=True)
+                if t%INTERVAL==0: print('Telemetry:',t,dict(counts),flush=True)
                 time.sleep(max(0,1/a.pace-(time.monotonic()-start)))
-            require(counts['traffic.raw']==a.duration//5*27 and counts['signals.raw']==a.duration//5*10 and counts==delivered,'Delivery count mismatch')
+            require(counts['traffic.raw']==a.duration//INTERVAL*sum(len(info['measurement_lanes']) for info in data.values()) and counts['signals.raw']==a.duration//INTERVAL*sum(len(info['tls_ids']) for info in data.values()) and counts==delivered,'Delivery count mismatch')
             require(teleports==collisions==0,'Traffic safety failure')
             if a.duration==3600: require(departed==arrived==SCENARIOS[a.scenario][1],'Vehicle completion mismatch')
             report.update(complete=True,passed=True,departed=departed,arrived=arrived,teleports=teleports,collisions=collisions,phase_transitions=ctrl.transitions,final_plans=ctrl.active)

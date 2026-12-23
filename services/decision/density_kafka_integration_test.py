@@ -1,4 +1,5 @@
 import hashlib
+import os
 import json
 import sys
 import time
@@ -62,13 +63,13 @@ def main():
     kafka = config["kafka"]
 
     producer = Producer({
-        "bootstrap.servers": "localhost:9092",
+        "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
         "acks": "all",
         "enable.idempotence": True,
     })
 
     consumer = Consumer({
-        "bootstrap.servers": "localhost:9092",
+        "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
         "group.id": f"density-verifier-{uuid4()}",
         "enable.auto.commit": False,
         "auto.offset.reset": "earliest",
@@ -167,7 +168,7 @@ def main():
         print(f"METRICS SENT: {len(expected)}")
 
         expected_command_count = (
-            2 if mode == "adaptive" else 0
+            3 if mode == "adaptive" else 0
         )
 
         deadline = time.monotonic() + 60
@@ -300,7 +301,7 @@ def main():
                     )
 
                     require(
-                        payload["junction_id"] in ("K1", "K2"),
+                        payload["junction_id"] in ("K1", "K2", "K3"),
                         "Unexpected junction command",
                     )
 
@@ -333,6 +334,7 @@ def main():
             expected_plans = {
                 "K1": "k1_ana_yol_aday10",
                 "K2": "k2_yan_yol_aday10",
+                "K3": "k3_yan_yol_aday10",
             }
 
             require(

@@ -156,7 +156,7 @@ def main():
         finally:
             traci.close()
     require(producer.flush(15) == 0 and not errors, f'Kafka teslimat hatasi: {errors}')
-    expected = {'traffic.raw': duration // INTERVAL * 27, 'signals.raw': duration // INTERVAL * 10}
+    expected = {'traffic.raw': duration // INTERVAL * sum(len(info['measurement_lanes']) for info in data.values()), 'signals.raw': duration // INTERVAL * sum(len(info['tls_ids']) for info in data.values())}
     require(dict(delivered) == expected and counts == {'traffic': expected['traffic.raw'], 'signals': expected['signals.raw']}, 'Mesaj sayisi farkli')
     require(teleports == collisions == 0, 'Simulasyon guvenlik kontrolu basarisiz')
     if duration == 3600:

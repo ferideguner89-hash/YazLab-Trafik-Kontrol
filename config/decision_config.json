@@ -68,7 +68,7 @@
             }
         }
     },
-        "junction_density": {
+    "junction_density": {
         "minimum_matching_indicators": 2,
         "junctions": {
             "K1": {
@@ -144,7 +144,7 @@
                 "alternative_plan_id": "k2_yan_yol_aday10"
             },
             "K3": {
-                "enabled": false,
+                "enabled": true,
                 "alternative_plan_id": "k3_yan_yol_aday10"
             }
         }

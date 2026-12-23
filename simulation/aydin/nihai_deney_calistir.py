@@ -8,17 +8,17 @@ import uuid
 from pathlib import Path
 
 from confluent_kafka import Consumer, TopicPartition
-from ortak_olcum_test import BASE, SCENARIOS
+from ortak_olcum_test import BASE, SCENARIOS, INTERVAL, load_measurements
 from deney_senkronizasyonu import drain_commands
 
-ROOT = BASE / "results" / "nihai_deneyler"
-IMAGE = os.getenv("EXPERIMENT_DECISION_IMAGE", "traffic-decision:integration-0ed49be")
+ROOT = Path(os.getenv("EXPERIMENT_RESULTS_DIR", str(BASE / "results" / "nihai_deneyler_birlesik")))
+IMAGE = os.getenv("EXPERIMENT_DECISION_IMAGE", "traffic-decision:1.0")
 NETWORK = os.getenv("EXPERIMENT_DOCKER_NETWORK", "yazlab-trafik-kontrol_default")
 BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092")
 KAFKA_CONTAINER = os.getenv("EXPERIMENT_KAFKA_CONTAINER", "traffic-kafka")
 CLICKHOUSE_CONTAINER = os.getenv("EXPERIMENT_CLICKHOUSE_CONTAINER", "traffic-clickhouse")
 INTERNAL_BOOTSTRAP = os.getenv("EXPERIMENT_INTERNAL_BOOTSTRAP", "kafka:29092")
-DECISION_STATE_VOLUME = os.getenv("EXPERIMENT_DECISION_STATE_VOLUME", "traffic-decision-integration-state")
+DECISION_STATE_VOLUME = os.getenv("EXPERIMENT_DECISION_STATE_VOLUME", "traffic-decision-final-state")
 
 DURATION = 3600
 PACE = 10
@@ -116,10 +116,22 @@ def query(sql):
 def verify_storage(run, event_count):
     deadline = time.monotonic() + 180
 
+    measurements, _ = load_measurements()
+    junctions = sorted(measurements)
+    tls_count = sum(len(info["tls_ids"]) for info in measurements.values())
+    cfg = json.loads(
+        (BASE.parents[1] / "config" / "streaming_config.json").read_text(encoding="utf-8")
+    )["metrics"]
+    sample_interval = cfg["sample_interval_s"]
+    window_size = cfg["window_size_s"]
+    require(sample_interval == INTERVAL, "Sample interval mismatch")
+    require(DURATION % window_size == 0, "Invalid window duration")
+    require(DURATION % sample_interval == 0, "Invalid sample duration")
+    window_count = DURATION // window_size
     expected = {
-        "traffic_metrics": 360,
-        "traffic_density": 360,
-        "signal_states": 7200,
+        "traffic_metrics": window_count * len(junctions),
+        "traffic_density": window_count * len(junctions),
+        "signal_states": DURATION // sample_interval * tls_count,
         "control_events": event_count
     }
 
@@ -155,8 +167,8 @@ def verify_storage(run, event_count):
 
     require(
         density.splitlines() == [
-            f"{j}\t120\t120\t120\t120"
-            for j in ("K1", "K2", "K3")
+            f"{j}\t{window_count}\t{window_count}\t{window_count}\t{window_count}"
+            for j in junctions
         ],
         "Density window validation failed: " + density
     )

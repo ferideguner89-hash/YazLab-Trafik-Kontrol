@@ -255,7 +255,52 @@ class DecisionEngineTest(unittest.TestCase):
 
         self.assertEqual(result["reason"], "inactive_run")
 
+    def test_k3_three_high_windows_create_command(self):
+        self.config["control"]["junctions"]["K3"]["enabled"] = True
+        self.engine = DecisionEngine(self.config)
+
+        self.assertIsNone(self.process(1, junction="K3")["command"])
+        self.assertIsNone(self.process(2, junction="K3")["command"])
+
+        result = self.process(3, junction="K3")
+        self.assertEqual(result["reason"], "command_created")
+        self.assertIsNotNone(result["command"])
+        self.assertEqual(result["command"]["junction_id"], "K3")
+        self.assertEqual(
+            result["command"]["target_plan_id"],
+            "k3_yan_yol_aday10",
+        )
+
+    def test_k3_non_consecutive_high_windows(self):
+        self.config["control"]["junctions"]["K3"]["enabled"] = True
+        self.engine = DecisionEngine(self.config)
+
+        levels = ("high", "high", "low", "high", "high")
+
+        for window, level in enumerate(levels, 1):
+            result = self.process(
+                window,
+                junction="K3",
+                junction_level=level,
+                approach_level=level,
+            )
+            self.assertIsNone(result["command"])
+
+    def test_k3_fixed_mode_no_command(self):
+        self.config["control"]["junctions"]["K3"]["enabled"] = True
+        self.engine = DecisionEngine(self.config)
+
+        for window in range(1, 5):
+            result = self.process(
+                window,
+                junction="K3",
+                control_mode="fixed",
+            )
+            self.assertIsNone(result["command"])
+
     def test_k3_control_disabled(self):
+        self.config["control"]["junctions"]["K3"]["enabled"] = False
+        self.engine = DecisionEngine(self.config)
         for window in range(1, 5):
             result = self.process(window, junction="K3")
 
