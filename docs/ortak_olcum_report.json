@@ -1,0 +1,80 @@
+{
+  "complete": true,
+  "sample_interval_s": 5,
+  "simulation_duration_s": 3600,
+  "event_time_origin_utc": "2026-01-01T00:00:00+00:00",
+  "measurement_lane_counts": {
+    "K1": 12,
+    "K2": 9,
+    "K3": 6
+  },
+  "results": [
+    {
+      "scenario_id": "S1",
+      "run_id": "5a191c4d-3e6f-4171-9768-c375f174621a",
+      "seed": 42,
+      "demand": 58,
+      "departed": 58,
+      "arrived": 58,
+      "teleport_starts": 0,
+      "collision_vehicle_step_count": 0,
+      "record_counts": {
+        "traffic": 19440,
+        "signals": 7200
+      },
+      "max_lane_queue_m_full_run": {
+        "K1": 21.0,
+        "K2": 6.0,
+        "K3": 6.0
+      },
+      "traffic_file": "s1_traffic.jsonl",
+      "signals_file": "s1_signals.jsonl",
+      "basic_checks_passed": true
+    },
+    {
+      "scenario_id": "S2",
+      "run_id": "8c2003da-dd8b-4e95-a7e0-25adfddc25e2",
+      "seed": 42,
+      "demand": 108,
+      "departed": 108,
+      "arrived": 108,
+      "teleport_starts": 0,
+      "collision_vehicle_step_count": 0,
+      "record_counts": {
+        "traffic": 19440,
+        "signals": 7200
+      },
+      "max_lane_queue_m_full_run": {
+        "K1": 114.26,
+        "K2": 6.0,
+        "K3": 6.0
+      },
+      "traffic_file": "s2_traffic.jsonl",
+      "signals_file": "s2_signals.jsonl",
+      "basic_checks_passed": true
+    },
+    {
+      "scenario_id": "S3",
+      "run_id": "c6c4859c-ae56-4708-8d61-de46dc49a91a",
+      "seed": 42,
+      "demand": 108,
+      "departed": 108,
+      "arrived": 108,
+      "teleport_starts": 0,
+      "collision_vehicle_step_count": 0,
+      "record_counts": {
+        "traffic": 19440,
+        "signals": 7200
+      },
+      "max_lane_queue_m_full_run": {
+        "K1": 21.0,
+        "K2": 45.47,
+        "K3": 6.0
+      },
+      "traffic_file": "s3_traffic.jsonl",
+      "signals_file": "s3_signals.jsonl",
+      "basic_checks_passed": true
+    }
+  ],
+  "all_basic_checks_passed": true
+}

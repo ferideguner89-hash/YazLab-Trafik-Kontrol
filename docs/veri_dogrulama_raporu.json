@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "file": "s1_traffic.jsonl",
+      "records": 19440,
+      "status": "pass",
+      "empty_lane_positive_occupancy": 20
+    },
+    {
+      "file": "s1_signals.jsonl",
+      "records": 7200,
+      "status": "pass",
+      "empty_lane_positive_occupancy": null
+    },
+    {
+      "file": "s2_traffic.jsonl",
+      "records": 19440,
+      "status": "pass",
+      "empty_lane_positive_occupancy": 44
+    },
+    {
+      "file": "s2_signals.jsonl",
+      "records": 7200,
+      "status": "pass",
+      "empty_lane_positive_occupancy": null
+    },
+    {
+      "file": "s3_traffic.jsonl",
+      "records": 19440,
+      "status": "pass",
+      "empty_lane_positive_occupancy": 22
+    },
+    {
+      "file": "s3_signals.jsonl",
+      "records": 7200,
+      "status": "pass",
+      "empty_lane_positive_occupancy": null
+    }
+  ],
+  "totals": {
+    "traffic": 58320,
+    "emptyocc": 86,
+    "signals": 21600
+  },
+  "signal_schedule_matches_network": true,
+  "same_signal_schedule_all_scenarios": true,
+  "all_checks_passed": true
+}

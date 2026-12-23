@@ -1,0 +1,152 @@
+{
+    "kafka": {
+        "bootstrap_servers": "kafka:29092",
+        "input_topic": "traffic.metrics",
+        "command_topic": "control.commands",
+        "event_topic": "control.events",
+        "consumer_group": "traffic-decision-v1",
+        "auto_offset_reset": "latest"
+    },
+    "metrics": {
+        "schema_version": 2,
+        "window_size_s": 30,
+        "require_complete_window": true
+    },
+    "density": {
+        "minimum_matching_indicators": 2,
+        "junctions": {
+            "K1": {
+                "calibration_status": "candidate",
+                "thresholds": {
+                    "approach_avg_queue_m": {
+                        "medium": 8.0,
+                        "high": 25.0
+                    },
+                    "approach_avg_occupancy_pct": {
+                        "medium": 6.0,
+                        "high": 15.0
+                    },
+                    "approach_avg_halting_count": {
+                        "medium": 2.0,
+                        "high": 5.0
+                    }
+                }
+            },
+            "K2": {
+                "calibration_status": "candidate",
+                "thresholds": {
+                    "approach_avg_queue_m": {
+                        "medium": 5.0,
+                        "high": 15.0
+                    },
+                    "approach_avg_occupancy_pct": {
+                        "medium": 6.0,
+                        "high": 20.0
+                    },
+                    "approach_avg_halting_count": {
+                        "medium": 1.0,
+                        "high": 4.0
+                    }
+                }
+            },
+            "K3": {
+                "calibration_status": "provisional",
+                "thresholds": {
+                    "approach_avg_queue_m": {
+                        "medium": 8.0,
+                        "high": 15.0
+                    },
+                    "approach_avg_occupancy_pct": {
+                        "medium": 12.0,
+                        "high": 25.0
+                    },
+                    "approach_avg_halting_count": {
+                        "medium": 2.0,
+                        "high": 4.0
+                    }
+                }
+            }
+        }
+    },
+        "junction_density": {
+        "minimum_matching_indicators": 2,
+        "junctions": {
+            "K1": {
+                "calibration_status": "candidate",
+                "thresholds": {
+                    "avg_queue_extent_m": {
+                        "medium": 10.0,
+                        "high": 30.0
+                    },
+                    "avg_occupancy_pct": {
+                        "medium": 3.0,
+                        "high": 8.0
+                    },
+                    "avg_halting_count": {
+                        "medium": 2.0,
+                        "high": 6.0
+                    }
+                }
+            },
+            "K2": {
+                "calibration_status": "candidate",
+                "thresholds": {
+                    "avg_queue_extent_m": {
+                        "medium": 7.0,
+                        "high": 20.0
+                    },
+                    "avg_occupancy_pct": {
+                        "medium": 3.0,
+                        "high": 10.0
+                    },
+                    "avg_halting_count": {
+                        "medium": 1.5,
+                        "high": 5.0
+                    }
+                }
+            },
+            "K3": {
+                "calibration_status": "provisional",
+                "thresholds": {
+                    "avg_queue_extent_m": {
+                        "medium": 8.0,
+                        "high": 15.0
+                    },
+                    "avg_occupancy_pct": {
+                        "medium": 4.0,
+                        "high": 8.0
+                    },
+                    "avg_halting_count": {
+                        "medium": 1.5,
+                        "high": 2.5
+                    }
+                }
+            }
+        }
+    },
+    "control": {
+        "enabled": false,
+        "allowed_control_mode": "adaptive",
+        "active_run_id": null,
+        "consecutive_high_windows": 3,
+        "consecutive_low_windows": 3,
+        "minimum_switch_interval_s": 180,
+        "command_validity_s": 120,
+        "command_schema_version": 1,
+        "default_plan_id": "fixed_offset45",
+        "junctions": {
+            "K1": {
+                "enabled": true,
+                "alternative_plan_id": "k1_ana_yol_aday10"
+            },
+            "K2": {
+                "enabled": true,
+                "alternative_plan_id": "k2_yan_yol_aday10"
+            },
+            "K3": {
+                "enabled": false,
+                "alternative_plan_id": "k3_yan_yol_aday10"
+            }
+        }
+    }
+}

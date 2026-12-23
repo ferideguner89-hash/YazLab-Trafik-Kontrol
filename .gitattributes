@@ -1,0 +1,2 @@
+config/decision_config.json text eol=crlf
+docs/calibration/decision_config_frozen_seed42.json text eol=crlf
