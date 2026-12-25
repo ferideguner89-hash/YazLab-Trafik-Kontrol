@@ -4,25 +4,18 @@
 
 **Yazılım Geliştirme – I | Proje II | 2026–2027 Güz**
 
-18 nihai karşılaştırma deneyi başarıyla tamamlanmıştır.
-Adaptif kontrol, yoğunluk senaryolarında sabit zamanlı
-kontrole göre bekleme süresi, kuyruk uzunluğu ve seyahat
-süresinde iyileşme sağlamıştır. Sistemin veri akışı,
-otomatik sinyal planı uygulaması ve ikinci bilgisayarda
-temiz kurulum süreci doğrulanmıştır.
+18 nihai karşılaştırma deneyi tamamlanmıştır. Adaptif kontrol, yoğunluk senaryolarında bekleme, kuyruk ve seyahat süresini azaltmıştır. Veri akışı, otomatik plan uygulaması ve ikinci bilgisayardaki temiz kurulum test edilen kapsamda doğrulanmıştır.
+
+**İçindekiler:** [Amaç ve kapsam](#1-amaç-ve-kapsam) · [Mimari](#2-sistem-mimarisi) · [Kontrol mantığı](#3-adaptif-kontrol-mantığı) · [Senaryolar](#4-trafik-ağı-ve-senaryolar) · [Kurulum](#5-kurulum-ve-çalıştırma) · [Deneyler](#6-deneylerin-çalıştırılması) · [Grafana](#7-grafana-dashboard-ve-görselleştirme) · [Testler](#8-testler) · [Sonuçlar](#9-deney-sonuçları) · [Kurulum doğrulaması](#10-ikinci-bilgisayarda-kurulum-doğrulaması) · [Proje yapısı](#11-proje-yapısı) · [Sınırlamalar](#12-bilinen-sınırlamalar) · [Ekip ve kaynaklar](#13-ekip-ve-kaynaklar)
 
 ## 1. Amaç ve kapsam
 
 Bu proje, Aydın ilinden OpenStreetMap ile elde edilen gerçek bir yol ağı üzerinde, birbirini etkileyen üç bağlantılı kavşağın (K1, K2, K3) sinyal planlarını trafik yoğunluğuna göre uyarlayan gerçek zamanlı büyük veri tabanlı bir kontrol sistemidir. Amaç, sabit zamanlı kontrolün değişen trafik koşullarına uyum sağlama konusundaki sınırlamalarını azaltmak; bekleme süresi, kuyruk uzunluğu ve seyahat süresini iyileştirmektir.
 
-SUMO ve TraCI üzerinden üretilen trafik verileri Apache Kafka aracılığıyla Spark Structured Streaming'e aktarılır. Hesaplanan göstergeler bağımsız karar servisinde değerlendirilir ve seçilen sinyal planı güvenli faz geçişleriyle uygulanır. Sonuçlar ClickHouse'ta saklanır ve Grafana üzerinden görselleştirilir.
-
-Sabit zamanlı ve eşik tabanlı adaptif kontrol; normal trafik, ani yoğunluk artışı ve yan yol yoğunluğu senaryolarında aynı koşullarda karşılaştırılmıştır. Trafik performansı, kontrol gecikmesi, veri işleme hızı ve akış sürekliliği değerlendirilmiştir. Docker Compose tabanlı modüler mimari, yeniden kurulumu ve farklı trafik ağlarına uyarlanmayı destekler.
-
-
-**İçindekiler:** [Mimari](#sistem-mimarisi) · [Kontrol mantığı](#adaptif-kontrol-mantığı) · [Senaryolar](#trafik-ağı-ve-senaryolar) · [Kurulum](#kurulum-ve-çalıştırma) · [Deneyler](#deneylerin-çalıştırılması) · [Testler](#testler) · [Sonuçlar](#deney-sonuçları) · [Kurulum doğrulaması](#ikinci-bilgisayarda-kurulum-doğrulaması) · [Proje yapısı](#proje-yapısı) · [Sınırlamalar](#bilinen-sınırlamalar) · [Kaynaklar](#kaynaklar)
+Sabit zamanlı ve eşik tabanlı adaptif kontrol, üç trafik senaryosunda aynı koşullarda karşılaştırılmış; trafik performansı, kontrol gecikmesi, işleme hızı ve akış sürekliliği değerlendirilmiştir. Docker Compose tabanlı modüler mimari, yeniden kurulumu ve farklı trafik ağlarına uyarlanmayı destekler.
 
 ## 2. Sistem mimarisi
+
 ```mermaid
 flowchart TD
     OSM[OpenStreetMap] --> NET[Aydın SUMO Yol Ağı]
@@ -176,7 +169,7 @@ K1 ve K2 eşikleri aday (`candidate`), K3 eşikleri geçici (`provisional`) stat
 
 ## 4. Trafik ağı ve senaryolar
 
-Simülasyon ağı Aydın ilinden OpenStreetMap ile alınan gerçek yol geometrisinden oluşturulmuştur. SUMO ağında birbirini etkileyen K1, K2 ve K3 kavşakları izlenmektedir. Trafik talebi gerçek sayım verisi değil, kontrollü ve tekrarlanabilir sentetik araç akışlarıdır.
+SUMO ağı gerçek Aydın yol geometrisine dayanır; trafik talebi kontrollü ve tekrarlanabilir sentetik araç akışlarından oluşur.
 
 | Ağ ve ölçüm özelliği | Değer |
 |---|---:|
@@ -198,8 +191,7 @@ Her senaryo, seed 42, 43 ve 44 ile hem sabit zamanlı (`fixed`) hem adaptif (`ad
 
 ## 5. Kurulum ve çalıştırma
 
-
-Komutlar Windows PowerShell içindir. SUMO, TraCI ve deney çalıştırıcısı ana bilgisayarda çalışır. Adımlar ikinci bilgisayarda temiz kurulum ve adaptif pilot ile doğrulanmıştır; bkz. [kurulum doğrulaması](#ikinci-bilgisayarda-kurulum-doğrulaması).
+Komutlar Windows PowerShell içindir. SUMO, TraCI ve deney çalıştırıcısı ana bilgisayarda çalışır. Adımlar ikinci bilgisayarda temiz kurulum ve adaptif pilot ile doğrulanmıştır; bkz. [kurulum doğrulaması](#10-ikinci-bilgisayarda-kurulum-doğrulaması).
 
 ### 1. Ön koşullar
 
@@ -214,14 +206,7 @@ Komutlar Windows PowerShell içindir. SUMO, TraCI ve deney çalıştırıcısı 
 | Docker Compose | 5.8.1 |
 | Confluent Kafka Python | 2.8.0 |
 
-Kurulum öncesinde aşağıdaki koşullar sağlanmalıdır:
-
-- Docker Desktop çalışır durumda olmalıdır.
-- Docker Linux container modunda kullanılmalıdır.
-- İlk kurulum için internet bağlantısı bulunmalıdır.
-- 9092, 8123 ve 3000 portları kullanılabilir olmalıdır.
-- Docker servisleri, SUMO ve deney çıktıları için yeterli
-  RAM ve disk alanı bulunmalıdır.
+Docker Desktop çalışır ve Linux container modunda olmalıdır. İlk kurulum için internet bağlantısı, boş 9092, 8123 ve 3000 portları, yeterli RAM ve disk alanı gerekir.
 
 **Başarıyla test edilen donanım ortamı:**
 
@@ -254,9 +239,7 @@ $env:Path = "$env:SUMO_HOME\bin;$env:Path"
 $env:PYTHONPATH = "$env:SUMO_HOME\tools"
 ```
 
-`SUMO_HOME` değeri, SUMO'nun bilgisayardaki gerçek kurulum
-konumuna göre düzenlenmelidir. Bu ortam değişkenleri mevcut
-PowerShell oturumu için geçerlidir.
+`SUMO_HOME` değerini gerçek SUMO kurulum yoluna göre düzenleyin. Ortam değişkenleri mevcut PowerShell oturumu için geçerlidir.
 
 Kurulumun doğruluğunu kontrol edin:
 
@@ -306,22 +289,13 @@ Başarılı kurulum sonrasında beklenen servis durumları:
 | Storage Metrics, Density, Signals, Events | Running |
 | Grafana | Running |
 
-Kafka topic'leri ve ClickHouse tabloları başlangıç
-servisleri tarafından otomatik olarak oluşturulur.
-Grafana veri kaynağı ve dashboard yapılandırması otomatik yüklenir.
+Kafka topic’leri, ClickHouse tabloları, Grafana veri kaynağı ve dashboard başlangıçta otomatik hazırlanır.
 
 ### Kurulum notları
 
-- Nihai deney çalıştırıcısının varsayılan Docker ağı
-  `yazlab-trafik-kontrol_default` değeridir.
-- Farklı bir Compose proje adı kullanıldığında
-  `EXPERIMENT_DOCKER_NETWORK` ve gerekli diğer
-  `EXPERIMENT_*` ortam değişkenleri uyarlanmalıdır.
-- Sabit container adları nedeniyle mevcut kurulumlarla
-  isim veya port çakışması oluşabilir.
-- Spark ilk başlatmada gerekli bağımlılıkları indirebilir.
-  Servisin yalnızca `Up` durumda olması yeterli değildir;
-  akışın başladığı loglardan doğrulanmalıdır.
+- Varsayılan deney ağı `yazlab-trafik-kontrol_default` değeridir. Farklı Compose proje adında `EXPERIMENT_DOCKER_NETWORK` ve ilgili `EXPERIMENT_*` değişkenlerini uyarlayın.
+- Sabit container adları nedeniyle mevcut kurulumlarla isim veya port çakışması oluşabilir.
+- Spark ilk başlatmada bağımlılık indirebilir; `Up` durumu tek başına yeterli değildir, akışı loglardan doğrulayın.
 - `replay` profili canlı deneyler için gerekli değildir.
 
 ## 6. Deneylerin çalıştırılması
@@ -448,9 +422,10 @@ raise SystemExit(0 if result.wasSuccessful() else 1)
 </details>
 
 **24 Aralık 2026:** Sistem Python 3.14 ile (`python -`) 43/43 test başarılı, çıkış kodu 0. Sanal ortam komutu ayrıca sınanmamıştır. Sonuç tarihsel yapılandırmaya aittir; nihai yapılandırmanın eşitliğini veya ham kalibrasyon deneylerinin tekrarlandığını göstermez.
+
 ## 9. Deney sonuçları
 
-Üç senaryo, üç seed ve iki kontrol yöntemiyle gerçekleştirilen 18 başarılı deneyin sonuçları aşağıda verilmiştir. İkinci bilgisayardaki 900 saniyelik pilot bu performans karşılaştırmasına dahil edilmemiştir.
+18 nihai deneyin sonuçları aşağıdadır. İkinci bilgisayardaki 900 saniyelik pilot karşılaştırmaya dahil değildir.
 
 ### Trafik performansı
 
@@ -501,7 +476,7 @@ K3 için incelenen 18 deneyde toplam 2.160 geçerli pencere bulunur. Kavşak gen
 
 ### Sonuçların değerlendirilmesi
 
-S1'de iki yöntem aynı performansı göstermiş, S2 ve S3'te adaptif kontrol bekleme, kuyruk ve seyahat sürelerini azaltmıştır. Throughput değişmemiştir. Genel iyileşmeye rağmen S2'de K2 ve S3'te K3'ün kuyruk uzunluğu artmıştır; sonuçlar yerel trafik etkilerinin ayrıca değerlendirilmesi gerektiğini göstermektedir.
+S1’de performans değişmemiş, S2 ve S3’te trafik göstergeleri iyileşmiş, throughput tüm senaryolarda aynı kalmıştır. Buna karşın S2’de K2 ve S3’te K3 kuyrukları artmıştır; genel iyileşme tüm kavşaklara eşit yansımamıştır.
 
 ### Deney verileri ve analiz dosyaları
 
@@ -518,7 +493,7 @@ S1'de iki yöntem aynı performansı göstermiş, S2 ve S3'te adaptif kontrol be
 | [deney_kanitlari.zip](docs/nihai_deney_sonuclari/deney_kanitlari.zip) | Nihai deney kanıtları |
 | [Grafikler](docs/nihai_deney_sonuclari/grafikler/) | 11 trafik ve sistem performansı grafiği |
 
-Analiz dosyaları [docs/nihai_deney_sonuclari/](docs/nihai_deney_sonuclari/) klasöründe, analiz betikleri ise [simulation/aydin/](simulation/aydin/) altında bulunmaktadır.
+[Analiz dosyaları](docs/nihai_deney_sonuclari/) ve [analiz betikleri](simulation/aydin/).
 
 ### Sonuçları yeniden analiz etme
 
@@ -589,7 +564,7 @@ S1, S2 ve S3, seed 42 ile ayrı ayrı 3600 simülasyon saniyesi boyunca SUMO–T
 | Giren / varan araç | 76 / 40 |
 | Çarpışma / teleport | 0 / 0 |
 
-900 saniyelik pilotta tüm araçların varması beklenmez. `simulation/aydin/canli_adaptif_kontrol.py`, `--scenario S2 --seed 42 --duration 900 --pace 1 --run-id` ve `--decision-group` argümanlarıyla çalıştırılmıştır. Yeni pilotta yeni Run ID ve consumer group kullanılmalı, Decision servisi kontrol etkin ve bu kimliklerle uyumlu yapılandırılmalıdır. Standart deneyler için [deneylerin çalıştırılması](#deneylerin-çalıştırılması) bölümüne bakınız.
+900 saniyelik pilotta tüm araçların varması beklenmez. `simulation/aydin/canli_adaptif_kontrol.py`, `--scenario S2 --seed 42 --duration 900 --pace 1 --run-id` ve `--decision-group` argümanlarıyla çalıştırılmıştır. Yeni pilotta yeni Run ID ve consumer group kullanılmalı, Decision servisi kontrol etkin ve bu kimliklerle uyumlu yapılandırılmalıdır. Standart deneyler için [deneylerin çalıştırılması](#6-deneylerin-çalıştırılması) bölümüne bakınız.
 
 #### Kafka ve ClickHouse kayıt bütünlüğü
 
@@ -626,7 +601,7 @@ K1'de kavşak ve hedef yaklaşım yoğunluğu 690, 720 ve 750. simülasyon saniy
 | Uçtan uca kontrol gecikmesi | 76,387451 s |
 | Kayıtlı ve SQL ile hesaplanan kontrol gecikmesi farkı | 0,451 ms |
 
-Grafana'nın 10 panelinde tamamlanmış pilot verileri görüntülenmiş ve K1 plan değişikliği ile veri sürekliliği doğrulanmıştır. Pilotun tek kontrol olayına ait 76,387 saniyelik gecikmesi, 18 nihai deneyin performans istatistiklerine dahil değildir. Bu ölçüm gerçek UTC zamanları arasındadır; 60 simülasyon saniyelik güvenli geçiş beklemesi ayrı bir ölçümdür.
+Tamamlanmış pilot verileri 10 Grafana panelinde görüntülenmiştir; K1 geçişi ve veri sürekliliği doğrulanmıştır. Kontrol gecikmesi gerçek UTC zamanları arasındaki farktır; güvenli geçiş beklemesi ise simülasyon süresidir.
 
 ### Kurulum sırasında karşılaşılan sorunlar
 
@@ -645,7 +620,7 @@ Exit 255 kapanmalarının kesin kök nedeni belirlenmemiştir. Pilot süresince 
 
 Temiz kurulum doğrulaması için 40 kanıt dosyası içeren `YazLab-Temiz-Kurulum-Kanitlari.zip` arşivi ve ayrı test raporu hazırlanmıştır. Arşivde pilot `report.json`, Kafka topic sayımları, metrik/yoğunluk ve kontrol JSONL kayıtları, ClickHouse bütünlük ve gecikme sorguları, servis logları, kaynak ölçümleri ve dört Grafana ekran görüntüsü bulunmaktadır. Arşiv ayrı teslim kanıtıdır; bu README'deki mevcut depo bağlantıları nihai deney kanıtlarına aittir.
 
-Pilot yalnızca S2 / seed 42 / 900 saniye kapsamındadır. 18 nihai karşılaştırma deneyi tekrar çalıştırılmamış; K2/K3 alternatif plana geçişi veya varsayılan plana otomatik dönüş bu pilotta tetiklenmemiştir. Yoğunluk sınıflandırmalarının iç tutarlılığı kontrol edilmiş, ham veriden bağımsız eşik hesaplaması yapılmamıştır. Grafana'nın canlı otomatik yenilemesi ve her grafik veri noktası ayrıca doğrulanmamış; Storage imajının dosya bazlı hash karşılaştırması yapılmamıştır.
+Pilot, 18 nihai deneyin tekrarı değildir; K2/K3 alternatif planı ve varsayılan plana otomatik dönüş tetiklenmemiştir. Yoğunluk sınıflandırmasının iç tutarlılığı kontrol edilmiş; ham veriden bağımsız eşik hesabı, Grafana canlı yenilemesi ve her veri noktası ile Storage imajının dosya bazlı hash karşılaştırması ayrıca doğrulanmamıştır.
 
 ## 11. Proje yapısı
 
@@ -663,14 +638,24 @@ docs/                     Sözleşmeler, raporlar, deney sonuçları
 
 ## 12. Bilinen sınırlamalar
 
-- K3'te tetikleme koşulu oluşmadığı için nihai deneylerde otomatik plan geçişi gerçekleşmedi. Plan geçişi ayrı testlerle sınandı; gerçek SUMO verisiyle otomatik tetikleme nihai deneylerde doğrulanmadı.
+- K3 otomatik geçişi gerçek SUMO verisiyle nihai deneylerde doğrulanmadı (bkz. [K3 tetikleme doğrulaması](#kuyruk-uzunluğu-ve-k3-tetikleme-doğrulaması)).
 - Genel iyileşme tüm kavşaklara eşit yansımamıştır (bkz. [sonuçların değerlendirilmesi](#sonuçların-değerlendirilmesi)).
-- Bir deney Kafka offset zaman aşımıyla durdu ve tekrarında tamamlandı. Kök neden belirlenmedi.
+- Bir Kafka offset zaman aşımı girişiminde kök neden belirlenemedi (bkz. [sistem performansı](#sistem-performansı)).
 - Trafik talebi sentetiktir ve gecikmeler saha garantisi değildir.
 
-## 13. Kaynaklar
-Projede kullanılan harita verisi, yazılım teknolojileri ve
-kütüphanelere ait resmi kaynaklar aşağıda verilmiştir.
+## 13. Ekip ve kaynaklar
+
+### Proje ekibi
+
+Proje iki kişilik ekip tarafından ortak geliştirilmiştir. Çalışma; SUMO/TraCI simülasyonu, veri işleme, adaptif karar ve kontrol, depolama, görselleştirme ve deneysel doğrulama bileşenlerini kapsamaktadır.
+
+### Proje raporu
+
+[Final proje raporu (PDF)](docs/proje_raporu.pdf)
+
+### Kaynaklar
+
+Projede kullanılan harita verisi, teknolojiler ve kütüphanelere ait resmî kaynaklar:
 
 | Kaynak | Kullanım amacı |
 |---|---|
@@ -688,7 +673,3 @@ kütüphanelere ait resmi kaynaklar aşağıda verilmiştir.
 | [Mermaid](https://mermaid.js.org/) | Mimari ve karar akışı diyagramları |
 
 **Harita verisi:** © OpenStreetMap katkıda bulunanlar (ODbL).
-
-Trafik talebi sentetik olarak oluşturulmuş, deney sonuçları
-proje kapsamında gerçekleştirilen SUMO simülasyonlarından
-elde edilmiştir.
