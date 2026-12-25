@@ -651,7 +651,10 @@ Proje iki kişilik ekip tarafından ortak geliştirilmiştir. Çalışma; SUMO/T
 
 ### Proje raporu
 
-[Final proje raporu (PDF)](docs/proje_raporu.pdf)
+Projenin yöntemleri, sistem mimarisi ve deney sonuçları
+proje raporunda ayrıntılı olarak sunulmuştur.
+
+[Proje Raporu (PDF)](docs/proje_raporu.pdf)
 
 ### Kaynaklar
 
